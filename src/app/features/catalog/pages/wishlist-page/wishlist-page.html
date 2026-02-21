@@ -1,0 +1,22 @@
+<div class="wishlist">
+
+  <div class="wishlist__header">
+    <h1 class="wishlist__title">MIS FAVORITOS</h1>
+    <span class="wishlist__count">{{ wishlistService.totalItems() }} productos</span>
+  </div>
+
+  @if (wishlistService.totalItems() === 0) {
+    <div class="wishlist__empty">
+      <span>♡</span>
+      <p>No tienes productos en favoritos.</p>
+      <a routerLink="/catalogo" class="wishlist__link">Ver catálogo</a>
+    </div>
+  } @else {
+    <div class="wishlist__grid">
+      @for (product of wishlistService.items(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  }
+
+</div>

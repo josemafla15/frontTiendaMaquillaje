@@ -1,0 +1,104 @@
+<div class="filter-toolbar">
+
+  <!-- Ordenar por -->
+  <div class="filter-dropdown">
+    <button class="filter-dropdown__btn" (click)="toggleOrdering()">
+      ORDENAR POR ▾
+    </button>
+    @if (orderingOpen) {
+      <div class="filter-dropdown__menu">
+        @for (option of orderingOptions; track option.value) {
+          <label class="filter-dropdown__option">
+            <input
+              type="radio"
+              name="ordering"
+              [value]="option.value"
+              [(ngModel)]="selectedOrdering"
+              (change)="onOrderingChange()"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Filtrar -->
+  <div class="filter-dropdown">
+    <button class="filter-dropdown__btn" (click)="toggleFilters()">
+      FILTRAR ▾
+    </button>
+    @if (filtersOpen) {
+      <div class="filter-dropdown__menu filter-dropdown__menu--wide">
+
+        <!-- Precio -->
+        <div class="filter-dropdown__section">
+          <h4>PRECIO</h4>
+          @for (range of priceRanges; track range.label) {
+            <label class="filter-dropdown__option">
+              <input
+                type="checkbox"
+                [checked]="selectedPriceRange === range.value"
+                (change)="onPriceChange(range.value)"
+              />
+              {{ range.label }}
+            </label>
+          }
+        </div>
+
+        <!-- Marca -->
+        <div class="filter-dropdown__section">
+          <h4>MARCA</h4>
+          @for (brand of brands(); track brand.id) {
+            <label class="filter-dropdown__option">
+              <input
+                type="radio"
+                name="brand"
+                [value]="brand.slug"
+                [(ngModel)]="selectedBrand"
+                (change)="applyFilters()"
+              />
+              {{ brand.name }}
+            </label>
+          }
+        </div>
+
+        <!-- Tipo de producto -->
+        <div class="filter-dropdown__section">
+          <h4>TIPO DE PRODUCTO</h4>
+          @for (category of categories(); track category.id) {
+            <label class="filter-dropdown__option">
+              <input
+                type="radio"
+                name="category"
+                [value]="category.slug"
+                [(ngModel)]="selectedCategory"
+                (change)="applyFilters()"
+              />
+              {{ category.name }}
+            </label>
+            @for (child of category.children; track child.id) {
+              <label class="filter-dropdown__option filter-dropdown__option--child">
+                <input
+                  type="radio"
+                  name="category"
+                  [value]="child.slug"
+                  [(ngModel)]="selectedCategory"
+                  (change)="applyFilters()"
+                />
+                {{ child.name }}
+              </label>
+            }
+          }
+        </div>
+
+        <!-- Borrar filtros -->
+        <button class="filter-dropdown__clear" (click)="clearFilters()">
+          BORRAR TODO
+        </button>
+
+      </div>
+    }
+  </div>
+
+</div>

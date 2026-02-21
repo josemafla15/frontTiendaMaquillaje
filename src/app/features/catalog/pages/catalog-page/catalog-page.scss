@@ -1,0 +1,155 @@
+.catalog {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+
+  &__header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  &__title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    margin-bottom: 2rem;
+  }
+
+  &__categories {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-top: 1px solid #e5e5e5;
+    border-bottom: 1px solid #e5e5e5;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  &__count {
+    font-size: 0.8rem;
+    color: #888;
+    letter-spacing: 0.1em;
+  }
+
+  &__toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__search {
+    display: flex;
+    border: 1px solid #e5e5e5;
+
+    input {
+      padding: 0.5rem;
+      border: none;
+      outline: none;
+      font-size: 0.85rem;
+      width: 200px;
+    }
+
+    button {
+      padding: 0.5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #444;
+    }
+  }
+
+  select {
+    padding: 0.5rem;
+    border: 1px solid #e5e5e5;
+    font-size: 0.85rem;
+    cursor: pointer;
+    outline: none;
+  }
+
+  &__clear {
+    padding: 0.5rem 1rem;
+    background: none;
+    border: 1px solid #e5e5e5;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2rem;
+  }
+
+  &__loading,
+  &__empty {
+    text-align: center;
+    padding: 4rem;
+    color: #888;
+    font-size: 0.9rem;
+  }
+}
+
+.category-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &__image {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #f5f5f5;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  span {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: #444;
+  }
+
+  &:hover span {
+    color: #000;
+  }
+
+  .catalog__filter-btn {
+    padding: 0.5rem 1rem;
+    background: none;
+    border: 1px solid #e5e5e5;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    
+  &:hover {
+    background-color: #f5f5f5;
+  }
+}
+}

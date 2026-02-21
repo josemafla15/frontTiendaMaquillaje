@@ -1,0 +1,90 @@
+@if (loading()) {
+  <div class="detail__loading">Cargando producto...</div>
+} @else if (product()) {
+  <div class="detail">
+
+    <!-- Breadcrumb -->
+    <nav class="detail__breadcrumb">
+      <a routerLink="/catalogo">Catálogo</a>
+      <span>/</span>
+      <span>{{ product()!.name }}</span>
+    </nav>
+
+    <div class="detail__content">
+
+      <!-- Imagen -->
+      <div class="detail__gallery">
+        <img
+          [src]="selectedVariant()?.image || product()!.cover_image || 'assets/placeholder.jpg'"
+          [alt]="product()!.name"
+          class="detail__main-image"
+        />
+      </div>
+
+      <!-- Info -->
+      <div class="detail__info">
+
+        <span class="detail__brand">{{ product()!.brand.name }}</span>
+        <h1 class="detail__name">{{ product()!.name }}</h1>
+
+        <span class="detail__price">
+          {{ selectedVariant()?.effective_price | currency:'COP':'symbol-narrow':'1.0-0' }}
+        </span>
+
+        <!-- Selector de variantes -->
+        @if (product()!.variants.length > 1) {
+          <div class="detail__variants">
+            <p class="detail__variants-label">
+              Tono: <strong>{{ selectedVariant()?.name }}</strong>
+            </p>
+            <div class="detail__color-swatches">
+              @for (variant of product()!.variants; track variant.id) {
+                <button
+                  class="swatch"
+                  [class.swatch--selected]="selectedVariant()?.id === variant.id"
+                  [class.swatch--out-of-stock]="variant.stock.is_out_of_stock"
+                  [style.background-color]="variant.color_code || '#ccc'"
+                  [title]="variant.name"
+                  (click)="selectVariant(variant)"
+                ></button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Stock -->
+        @if (selectedVariant()?.stock?.is_out_of_stock) {
+          <p class="detail__stock detail__stock--out">Agotado</p>
+        } @else if (selectedVariant()?.stock?.is_low_stock) {
+          <p class="detail__stock detail__stock--low">
+            ¡Solo quedan {{ selectedVariant()?.stock?.available }} unidades!
+          </p>
+        }
+
+        <!-- Cantidad -->
+        @if (!selectedVariant()?.stock?.is_out_of_stock) {
+          <div class="detail__quantity">
+            <button (click)="decreaseQuantity()">−</button>
+            <span>{{ quantity }}</span>
+            <button (click)="increaseQuantity()">+</button>
+          </div>
+
+          <!-- Botón agregar al carrito -->
+          <button
+            class="detail__add-to-cart"
+            [class.detail__add-to-cart--added]="addedToCart()"
+            (click)="addToCart()"
+          >
+            {{ addedToCart() ? '✓ AGREGADO AL CARRITO' : 'AGREGAR AL CARRITO' }}
+          </button>
+        }
+
+        <!-- Descripción -->
+        <div class="detail__description">
+          <p>{{ product()!.description }}</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}

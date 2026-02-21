@@ -1,0 +1,29 @@
+<div class="product-card">
+  <a [routerLink]="['/producto', product.slug]" class="product-card__image-link">
+    <img
+      [src]="product.cover_image || 'assets/placeholder.jpg'"
+      [alt]="product.name"
+      class="product-card__image"
+      loading="lazy"
+    />
+    <!-- Botón wishlist -->
+    <button
+      class="product-card__wishlist"
+      [class.product-card__wishlist--active]="isInWishlist()"
+      (click)="toggleWishlist($event)"
+      [title]="isInWishlist() ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+    >
+      {{ isInWishlist() ? '♥' : '♡' }}
+    </button>
+  </a>
+
+  <div class="product-card__info">
+    <span class="product-card__brand">{{ product.brand_name }}</span>
+    <a [routerLink]="['/producto', product.slug]">
+      <h3 class="product-card__name">{{ product.name }}</h3>
+    </a>
+    <span class="product-card__price">
+      {{ product.base_price | currency:'COP':'symbol-narrow':'1.0-0' }}
+    </span>
+  </div>
+</div>
