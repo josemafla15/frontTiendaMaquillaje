@@ -76,12 +76,32 @@
     font-size: 0.85rem;
     color: #444;
     margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  &__variant-sale-hint {
+    font-size: 0.78rem;
+    color: #c2185b;
+    font-weight: 500;
   }
 
   &__color-swatches {
     display: flex;
     gap: 0.5rem;
     flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  &__swatches-hint {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 0.5rem;
   }
 
   &__stock {
@@ -142,6 +162,14 @@
   }
 }
 
+// ---- Swatch ----
+.swatch-wrapper {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .swatch {
   width: 32px;
   height: 32px;
@@ -149,6 +177,7 @@
   border: 2px solid transparent;
   cursor: pointer;
   transition: transform 0.2s;
+  overflow: hidden;
 
   &--selected {
     border-color: #222;
@@ -159,4 +188,70 @@
     opacity: 0.3;
     cursor: not-allowed;
   }
+}
+
+// Banda diagonal con texto "OFERTA" atravesando el circulito
+.swatch-sale-ribbon {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-25deg);
+  background: #c2185b;
+  color: #fff;
+  font-size: 0.42rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 1.5px 10px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+// Punto rosa sobre el circulito que indica oferta
+.swatch-sale-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  background: #c2185b;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  pointer-events: none;
+
+  // Versión inline para la leyenda
+  &--inline {
+    position: static;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border: none;
+  }
+}
+
+// ---- Pricing ----
+.detail__pricing {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.detail__price-original {
+  font-size: 1rem;
+  color: #aaa;
+  text-decoration: line-through;
+}
+
+.detail__price--sale {
+  color: #c2185b;
+}
+
+.detail__discount-badge {
+  background: #c2185b;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
 }

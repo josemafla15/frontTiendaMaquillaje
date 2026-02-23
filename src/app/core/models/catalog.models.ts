@@ -81,6 +81,7 @@ export interface ProductList {
   variant_count: number;
   is_active: boolean;
   is_featured: boolean;
+  has_discount?: boolean;
 }
 
 export interface PaginatedResponse<T> {

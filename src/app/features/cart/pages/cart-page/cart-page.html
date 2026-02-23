@@ -1,0 +1,177 @@
+<div class="cart-page">
+
+  <!-- Header -->
+  <div class="cart-header">
+    <h1 class="cart-title">Mi Carrito</h1>
+    <span class="cart-count" *ngIf="!isEmpty()">{{ totalItems() }} {{ totalItems() === 1 ? 'producto' : 'productos' }}</span>
+  </div>
+
+  <!-- Estado vacío -->
+  <div class="cart-empty" *ngIf="isEmpty()">
+    <div class="empty-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 8h6l8 32h28l6-22H18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="28" cy="52" r="3" fill="currentColor"/>
+        <circle cx="44" cy="52" r="3" fill="currentColor"/>
+      </svg>
+    </div>
+    <h2>Tu carrito está vacío</h2>
+    <p>Explora nuestro catálogo y encuentra los productos perfectos para ti.</p>
+    <a routerLink="/catalogo" class="btn-primary">Ver catálogo</a>
+  </div>
+
+  <!-- Carrito con items -->
+  <div class="cart-layout" *ngIf="!isEmpty()">
+
+    <!-- Lista de items -->
+    <div class="cart-items">
+
+      <div class="cart-item" *ngFor="let item of items(); trackBy: trackByVariantId">
+
+        <!-- Imagen -->
+        <div class="item-image">
+          <img [src]="getProductImage(item)" [alt]="item.product.name" />
+          <!-- Badge descuento -->
+          <span class="discount-badge" *ngIf="hasDiscount(item)">OFERTA</span>
+        </div>
+
+        <!-- Info del producto -->
+        <div class="item-info">
+          <p class="item-brand">{{ item.product.brand_name }}</p>
+          <h3 class="item-name">{{ item.product.name }}</h3>
+          <div class="item-variant">
+            <!-- Circulito de color -->
+            <span
+              class="color-swatch"
+              [style.background]="item.variant.color_code"
+              [title]="item.variant.name">
+            </span>
+            <span class="variant-name">{{ item.variant.name }}</span>
+          </div>
+          <p class="item-sku">SKU: {{ item.variant.sku }}</p>
+
+          <!-- Alerta stock bajo -->
+          <p class="stock-warning" *ngIf="item.variant.stock.is_low_stock && !item.variant.stock.is_out_of_stock">
+            ⚠ Últimas {{ item.variant.stock.available }} unidades
+          </p>
+        </div>
+
+        <!-- Precio y controles -->
+        <div class="item-controls">
+
+          <!-- Precios -->
+          <div class="item-pricing">
+            <span class="price-original" *ngIf="hasDiscount(item)">
+              {{ getOriginalPrice(item) | currency:'COP':'symbol-narrow':'1.0-0' }}
+            </span>
+            <span class="price-effective">
+              {{ getEffectivePrice(item) | currency:'COP':'symbol-narrow':'1.0-0' }}
+            </span>
+          </div>
+
+          <!-- Selector de cantidad -->
+          <div class="quantity-control">
+            <button
+              class="qty-btn"
+              (click)="updateQuantity(item.variant.id, item.quantity - 1)"
+              [disabled]="item.quantity <= 1"
+              aria-label="Disminuir cantidad">
+              −
+            </button>
+            <select
+              class="qty-select"
+              [value]="item.quantity"
+              (change)="updateQuantity(item.variant.id, +$any($event.target).value)">
+              <option
+                *ngFor="let n of quantityOptions(getMaxQuantity(item))"
+                [value]="n"
+                [selected]="n === item.quantity">  <!-- ← agrega esto -->
+                {{ n }}
+              </option>
+            </select>
+            <button
+              class="qty-btn"
+              (click)="updateQuantity(item.variant.id, item.quantity + 1)"
+              [disabled]="item.quantity >= getMaxQuantity(item)"
+              aria-label="Aumentar cantidad">
+              +
+            </button>
+          </div>
+
+          <!-- Total línea -->
+          <p class="line-total">
+            {{ getLineTotal(item) | currency:'COP':'symbol-narrow':'1.0-0' }}
+          </p>
+
+          <!-- Botón eliminar -->
+          <button class="btn-remove" (click)="removeItem(item.variant.id)" aria-label="Eliminar producto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="3,6 5,6 21,6"/>
+              <path d="M19,6l-1,14H6L5,6"/>
+              <path d="M10,11v6M14,11v6"/>
+              <path d="M9,6V4h6v2"/>
+            </svg>
+          </button>
+        </div>
+
+      </div><!-- /cart-item -->
+
+      <!-- Acciones del carrito -->
+      <div class="cart-actions">
+        <a routerLink="/catalogo" class="btn-secondary">← Seguir comprando</a>
+        <button class="btn-clear" (click)="clearCart()">Vaciar carrito</button>
+      </div>
+
+    </div><!-- /cart-items -->
+
+    <!-- Panel de resumen -->
+    <aside class="cart-summary">
+      <h2 class="summary-title">Resumen de pedido</h2>
+
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Subtotal (sin IVA)</span>
+          <span>{{ subtotal() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+        </div>
+        <div class="summary-row">
+          <span>IVA (19%)</span>
+          <span>{{ iva() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+        </div>
+        <div class="summary-row summary-row--shipping">
+          <span>Envío</span>
+          <span class="shipping-note">Calculado en checkout</span>
+        </div>
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <div class="summary-total">
+        <span>Total</span>
+        <span class="total-amount">{{ total() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+      </div>
+
+      <!-- Campo cupón (preparado para Sprint 6) -->
+      <div class="coupon-section">
+        <p class="coupon-label">¿Tienes un cupón?</p>
+        <div class="coupon-input-row">
+          <input type="text" placeholder="Código de descuento" class="coupon-input" disabled />
+          <button class="btn-coupon" disabled>Aplicar</button>
+        </div>
+        <p class="coupon-soon">Próximamente disponible</p>
+      </div>
+
+      <a routerLink="/checkout" class="btn-checkout">
+        Ir al Checkout
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+
+      <p class="summary-note">
+        🔒 Pago seguro · Tus datos están protegidos
+      </p>
+    </aside>
+
+  </div><!-- /cart-layout -->
+
+</div>

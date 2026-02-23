@@ -25,4 +25,8 @@ export class ProductCardComponent {
     event.stopPropagation();
     this.wishlistService.toggle(this.product);
   }
+
+  hasDiscount(): boolean {
+    return this.product.has_discount ?? false;
+  }
 }

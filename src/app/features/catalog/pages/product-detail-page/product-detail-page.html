@@ -27,28 +27,51 @@
         <span class="detail__brand">{{ product()!.brand.name }}</span>
         <h1 class="detail__name">{{ product()!.name }}</h1>
 
-        <span class="detail__price">
-          {{ selectedVariant()?.effective_price | currency:'COP':'symbol-narrow':'1.0-0' }}
-        </span>
+        <!-- Precio con descuento -->
+        <div class="detail__pricing">
+          @if (selectedVariant()?.sale_price) {
+            <span class="detail__price-original">
+              {{ selectedVariant()?.price | currency:'COP':'symbol-narrow':'1.0-0' }}
+            </span>
+            <span class="detail__price detail__price--sale">
+              {{ selectedVariant()?.effective_price | currency:'COP':'symbol-narrow':'1.0-0' }}
+            </span>
+            <span class="detail__discount-badge">OFERTA</span>
+          } @else {
+            <span class="detail__price">
+              {{ selectedVariant()?.effective_price | currency:'COP':'symbol-narrow':'1.0-0' }}
+            </span>
+          }
+        </div>
 
         <!-- Selector de variantes -->
         @if (product()!.variants.length > 1) {
           <div class="detail__variants">
             <p class="detail__variants-label">
               Tono: <strong>{{ selectedVariant()?.name }}</strong>
+              <!-- Indica si el tono seleccionado está en oferta -->
+              @if (selectedVariant()?.sale_price) {
+                <span class="detail__variant-sale-hint">— en oferta</span>
+              }
             </p>
             <div class="detail__color-swatches">
               @for (variant of product()!.variants; track variant.id) {
-                <button
-                  class="swatch"
-                  [class.swatch--selected]="selectedVariant()?.id === variant.id"
-                  [class.swatch--out-of-stock]="variant.stock.is_out_of_stock"
-                  [style.background-color]="variant.color_code || '#ccc'"
-                  [title]="variant.name"
-                  (click)="selectVariant(variant)"
-                ></button>
+                <div class="swatch-wrapper" [title]="variant.name + (variant.sale_price ? ' — OFERTA' : '')">
+                  <button
+                    class="swatch"
+                    [class.swatch--selected]="selectedVariant()?.id === variant.id"
+                    [class.swatch--out-of-stock]="variant.stock.is_out_of_stock"
+                    [style.background-color]="variant.color_code || '#ccc'"
+                    (click)="selectVariant(variant)"
+                  ></button>
+                  @if (variant.sale_price) {
+                    <span class="swatch-sale-ribbon">OFERTA</span>
+                  }
+                </div>
+              
               }
             </div>
+            
           </div>
         }
 

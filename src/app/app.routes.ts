@@ -19,10 +19,17 @@ export const routes: Routes = [
         .then(m => m.ProductDetailPageComponent)
   },
   {
-  path: 'favoritos',
-  loadComponent: () =>
-    import('./features/catalog/pages/wishlist-page/wishlist-page')
-      .then(m => m.WishlistPageComponent)
+    path: 'favoritos',
+    loadComponent: () =>
+      import('./features/catalog/pages/wishlist-page/wishlist-page')
+        .then(m => m.WishlistPageComponent)
+  },
+  // ✅ Sprint 4 — Carrito
+  {
+    path: 'carrito',
+    loadComponent: () =>
+      import('./features/cart/pages/cart-page/cart-page')
+        .then(m => m.CartPageComponent)
   },
   {
     path: '**',

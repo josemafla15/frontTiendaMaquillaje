@@ -6,6 +6,11 @@
       class="product-card__image"
       loading="lazy"
     />
+
+    @if (hasDiscount()) {
+      <span class="product-card__sale-badge">OFERTA</span>
+    }
+
     <!-- Botón wishlist -->
     <button
       class="product-card__wishlist"
