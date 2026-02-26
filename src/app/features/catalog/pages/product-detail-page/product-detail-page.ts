@@ -44,6 +44,7 @@ export class ProductDetailPageComponent implements OnInit {
   }
 
   selectVariant(variant: Variant): void {
+    console.log('selectVariant called', variant.name);
     this.selectedVariant.set(variant);
     this.quantity = 1;
   }

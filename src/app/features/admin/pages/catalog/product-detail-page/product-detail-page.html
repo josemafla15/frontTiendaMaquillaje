@@ -1,0 +1,261 @@
+<div class="product-detail-page">
+
+  <div class="page-header">
+    <button class="btn-back" (click)="goBack()">← Productos</button>
+    <div>
+      <h1 class="page-title">{{ isNew() ? 'Nuevo producto' : (product()?.name ?? 'Cargando...') }}</h1>
+      <p class="page-subtitle">{{ isNew() ? 'Completa los datos del producto' : 'Edita el producto y gestiona sus variantes' }}</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading">Cargando producto...</div>
+  }
+
+  @if (!loading()) {
+    <div class="card">
+      <h2 class="card-title">Información general</h2>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Nombre *</label>
+          <input type="text" [(ngModel)]="productForm.name" (input)="autoSlug()" placeholder="Nombre del producto" />
+        </div>
+        <div class="form-field">
+          <label>Slug *</label>
+          <input type="text" [(ngModel)]="productForm.slug" placeholder="labial-matte-velvet" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Marca *</label>
+          <select [(ngModel)]="productForm.brand">
+            <option value="">Seleccionar marca...</option>
+            @for (brand of brands(); track brand.id) {
+              <option [value]="brand.slug">{{ brand.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Descripción corta</label>
+          <input type="text" [(ngModel)]="productForm.short_description" placeholder="Breve descripción del producto" />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>Descripción</label>
+        <textarea [(ngModel)]="productForm.description" rows="4" placeholder="Descripción completa del producto"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Meta título</label>
+          <input type="text" [(ngModel)]="productForm.meta_title" placeholder="SEO título" />
+        </div>
+        <div class="form-field">
+          <label>Meta descripción</label>
+          <input type="text" [(ngModel)]="productForm.meta_description" placeholder="SEO descripción" />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>Imagen de portada</label>
+        <input type="file" accept="image/*" (change)="onCoverChange($event)" />
+        @if (coverPreview()) {
+          <img class="cover-preview" [src]="coverPreview()!" alt="Preview" />
+        }
+      </div>
+
+      <div class="form-field">
+        <label>Categorías</label>
+        <div class="categories-grid">
+          @for (cat of categories(); track cat.id) {
+            <label class="category-check">
+              <input
+                type="checkbox"
+                [checked]="selectedCategoryIds().includes(cat.id)"
+                (change)="toggleCategory(cat.id)"
+              />
+              {{ cat.name }}
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="form-checks">
+        <div class="form-check">
+          <input type="checkbox" id="is_active" [(ngModel)]="productForm.is_active" />
+          <label for="is_active">Producto activo</label>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="is_featured" [(ngModel)]="productForm.is_featured" />
+          <label for="is_featured">Destacado</label>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-save" (click)="saveProduct()" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : (isNew() ? 'Crear producto' : 'Guardar cambios') }}
+        </button>
+      </div>
+    </div>
+
+    @if (!isNew() && product()) {
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">Variantes</h2>
+          <button class="btn-create" (click)="openAddVariant()">+ Agregar variante</button>
+        </div>
+
+        @if (product()!.variants.length === 0) {
+          <div class="empty-variants">
+            <p>No hay variantes. Agrega al menos una para que el producto esté disponible.</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="variants-table">
+              <thead>
+                <tr>
+                  <th>Color</th>
+                  <th>Nombre</th>
+                  <th>SKU</th>
+                  <th>Precio</th>
+                  <th>Oferta</th>
+                  <th>Stock</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (variant of product()!.variants; track variant.id) {
+                  <tr>
+                    <td>
+                      @if (variant.color_code) {
+                        <div class="color-swatch" [style.background]="variant.color_code" [title]="variant.color_code"></div>
+                      } @else {
+                        <span class="td-muted">—</span>
+                      }
+                    </td>
+                    <td>{{ variant.name }}</td>
+                    <td class="td-sku">{{ variant.sku }}</td>
+                    <td>{{ (+variant.price) | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                    <td>
+                      @if (variant.sale_price) {
+                        <span class="badge-offer">{{ (+variant.sale_price) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+                      } @else {
+                        <span class="td-muted">—</span>
+                      }
+                    </td>
+                    <td>
+                      <span [class.stock-out]="variant.stock.is_out_of_stock" [class.stock-low]="variant.stock.is_low_stock && !variant.stock.is_out_of_stock">
+                        {{ variant.stock.available }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="status-badge" [class.status--active]="variant.is_active" [class.status--inactive]="!variant.is_active">
+                        {{ variant.is_active ? 'Activa' : 'Inactiva' }}
+                      </span>
+                    </td>
+                    <td class="td-actions">
+                      <button class="btn-edit" (click)="openEditVariant(variant)" title="Editar">✏</button>
+                      <button class="btn-delete" (click)="deleteVariant(variant)" title="Eliminar">🗑</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  }
+
+</div>
+
+@if (showVariantModal()) {
+  <div class="modal-overlay" (click)="closeVariantModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>{{ editingVariantId() ? 'Editar variante' : 'Nueva variante' }}</h2>
+        <button class="modal-close" (click)="closeVariantModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>SKU *</label>
+            <input type="text" [(ngModel)]="variantForm.sku" placeholder="LAB-001-ROS" />
+          </div>
+          <div class="form-field">
+            <label>Nombre *</label>
+            <input type="text" [(ngModel)]="variantForm.name" placeholder="Tono Rosado 3.5g" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Precio *</label>
+            <input type="number" [(ngModel)]="variantForm.price" placeholder="35000" />
+          </div>
+          <div class="form-field">
+            <label>Precio oferta</label>
+            <input type="number" [(ngModel)]="variantForm.sale_price" placeholder="Vacío = sin oferta" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Color (hex)</label>
+            <div class="color-input-row">
+              <input type="color" [(ngModel)]="variantForm.color_code" />
+              <input type="text" [(ngModel)]="variantForm.color_code" placeholder="#C2185B" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Peso (gramos)</label>
+            <input type="number" [(ngModel)]="variantForm.weight_grams" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Stock inicial</label>
+            <input type="number" [(ngModel)]="variantForm.quantity" placeholder="0" />
+          </div>
+          <div class="form-field">
+            <label>Imagen de variante</label>
+            <input type="file" accept="image/*" (change)="onVariantImageChange($event)" />
+            @if (variantImagePreview()) {
+              <img class="variant-img-preview" [src]="variantImagePreview()!" alt="Preview" />
+            }
+          </div>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="variant_active" [(ngModel)]="variantForm.is_active" />
+          <label for="variant_active">Variante activa</label>
+        </div>
+
+        @if (variantError()) {
+          <div class="error-msg">{{ variantError() }}</div>
+        }
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeVariantModal()">Cancelar</button>
+        <button class="btn-save" (click)="saveVariant()" [disabled]="savingVariant()">
+          {{ savingVariant() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

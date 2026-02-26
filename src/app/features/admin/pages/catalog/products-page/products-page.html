@@ -1,0 +1,115 @@
+<div class="products-page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Productos</h1>
+      <p class="page-subtitle">{{ totalProducts() }} productos registrados</p>
+    </div>
+    <button class="btn-create" (click)="goToCreate()">+ Nuevo producto</button>
+  </div>
+
+  @if (successMessage()) {
+  <div class="success-msg">✓ {{ successMessage() }}</div>
+}
+
+  <div class="filters">
+    <input
+      type="text"
+      class="filter-input"
+      placeholder="Buscar por nombre, marca o SKU..."
+      [(ngModel)]="searchFilter"
+      (input)="onSearchInput()"
+    />
+
+    <select class="filter-select" [(ngModel)]="brandFilter" (change)="loadProducts(1)">
+      <option value="">Todas las marcas</option>
+      @for (brand of brands(); track brand.id) {
+        <option [value]="brand.slug">{{ brand.name }}</option>
+      }
+    </select>
+
+    <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
+  </div>
+
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading">Cargando productos...</div>
+  }
+
+  @if (!loading() && products().length > 0) {
+    <div class="table-wrapper">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>Imagen</th>
+            <th>Nombre</th>
+            <th>Marca</th>
+            <th>Precio base</th>
+            <th>Variantes</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr class="tr-clickable" (click)="goToDetail(product.slug)">
+              <td>
+                @if (product.cover_image) {
+                  <img class="product-thumb" [src]="product.cover_image" [alt]="product.name" />
+                } @else {
+                  <div class="product-thumb-empty">Sin imagen</div>
+                }
+              </td>
+              <td>
+                <p class="td-name">{{ product.name }}</p>
+                @if (product.has_discount) {
+                  <span class="badge-offer">OFERTA</span>
+                }
+              </td>
+              <td class="td-brand">{{ product.brand_name }}</td>
+              <td class="td-price">
+                {{ product.base_price ? ((+product.base_price) | currency:'COP':'symbol-narrow':'1.0-0') : '—' }}
+              </td>
+              <td class="td-center">{{ product.variant_count }}</td>
+              <td>
+                <span class="status-badge" [class.status--active]="product.is_active" [class.status--inactive]="!product.is_active">
+                  {{ product.is_active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="td-actions" (click)="$event.stopPropagation()">
+                <button class="btn-edit" (click)="goToDetail(product.slug)" title="Ver detalle">👁</button>
+                <button class="btn-delete" (click)="delete(product, $event)" title="Eliminar">🗑</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="pagination">
+        <button class="page-btn" [disabled]="currentPage() === 1" (click)="loadProducts(1)">«</button>
+        <button class="page-btn" [disabled]="currentPage() === 1" (click)="loadProducts(currentPage() - 1)">‹</button>
+        <span class="page-info">Página {{ currentPage() }} de {{ totalPages() }}</span>
+        <button class="page-btn" [disabled]="currentPage() === totalPages()" (click)="loadProducts(currentPage() + 1)">›</button>
+        <button class="page-btn" [disabled]="currentPage() === totalPages()" (click)="loadProducts(totalPages())">»</button>
+      </div>
+    }
+  }
+
+  @if (!loading() && products().length === 0 && !error()) {
+    <div class="empty">
+      @if (searchFilter || brandFilter) {
+        <p>No se encontraron productos con ese criterio.</p>
+        <button class="btn-clear" (click)="clearFilters()">Limpiar filtros</button>
+      } @else {
+        <p>No hay productos registrados.</p>
+        <button class="btn-create" (click)="goToCreate()">Crear primer producto</button>
+      }
+    </div>
+  }
+
+</div>

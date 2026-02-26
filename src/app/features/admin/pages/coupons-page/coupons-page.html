@@ -1,0 +1,180 @@
+<div class="coupons-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Cupones</h1>
+      <p class="page-subtitle">{{ coupons().length }} cupones registrados</p>
+    </div>
+    <button class="btn-create" (click)="openCreate()">+ Nuevo cupón</button>
+  </div>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading">Cargando cupones...</div>
+  }
+
+  <!-- Tabla -->
+  @if (!loading() && coupons().length > 0) {
+    <div class="table-wrapper">
+      <table class="coupons-table">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descuento</th>
+            <th>Mínimo</th>
+            <th>Usos</th>
+            <th>Vence</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (coupon of coupons(); track coupon.id) {
+            <tr [class.row--expired]="isExpired(coupon)">
+              <td>
+                <span class="coupon-code">{{ coupon.code }}</span>
+                @if (coupon.description) {
+                  <p class="coupon-desc">{{ coupon.description }}</p>
+                }
+                @if (isExpired(coupon)) {
+                  <span class="badge-expired">Expirado</span>
+                }
+              </td>
+              <td class="td-discount">
+                @if (coupon.discount_type === 'PERCENTAGE') {
+                  {{ coupon.discount_value }}%
+                  @if (coupon.max_discount_amount) {
+                    <p class="coupon-desc">Tope: {{ +coupon.max_discount_amount | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+                  }
+                } @else {
+                  {{ +coupon.discount_value | currency:'COP':'symbol-narrow':'1.0-0' }}
+                }
+              </td>
+              <td>{{ +coupon.minimum_order_amount | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+              <td>
+                {{ coupon.used_count }}
+                @if (coupon.max_uses) { / {{ coupon.max_uses }} }
+              </td>
+              <td class="td-date">
+                {{ coupon.valid_until ? (coupon.valid_until | date:'dd/MM/yy') : '—' }}
+              </td>
+              <td>
+                <button
+                  class="toggle-btn"
+                  [class.toggle-btn--active]="coupon.is_active"
+                  (click)="toggleActive(coupon)"
+                  [title]="coupon.is_active ? 'Desactivar' : 'Activar'">
+                  {{ coupon.is_active ? 'Activo' : 'Inactivo' }}
+                </button>
+              </td>
+              <td class="td-actions">
+                <button class="btn-edit" (click)="openEdit(coupon)" title="Editar">✏</button>
+                <button class="btn-delete" (click)="delete(coupon)" title="Eliminar">🗑</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Vacío -->
+  @if (!loading() && coupons().length === 0 && !error()) {
+    <div class="empty">
+      <p>No hay cupones creados.</p>
+      <button class="btn-create" (click)="openCreate()">Crear primer cupón</button>
+    </div>
+  }
+
+  <!-- Modal formulario -->
+  @if (showForm()) {
+    <div class="modal-overlay" (click)="closeForm()">
+      <div class="modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <h2>{{ editingId() ? 'Editar cupón' : 'Nuevo cupón' }}</h2>
+          <button class="modal-close" (click)="closeForm()">✕</button>
+        </div>
+
+        <div class="modal-body">
+
+          <div class="form-row">
+            <div class="form-field">
+              <label>Código *</label>
+              <input type="text" [(ngModel)]="form.code" placeholder="DESCUENTO20" />
+            </div>
+            <div class="form-field">
+              <label>Tipo de descuento</label>
+              <select [(ngModel)]="form.discount_type">
+                <option value="PERCENTAGE">Porcentaje (%)</option>
+                <option value="FIXED">Monto fijo ($)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label>Valor *</label>
+              <input type="number" [(ngModel)]="form.discount_value"
+                [placeholder]="form.discount_type === 'PERCENTAGE' ? '20' : '10000'" />
+            </div>
+            <div class="form-field">
+              <label>Monto mínimo de compra</label>
+              <input type="number" [(ngModel)]="form.minimum_order_amount" placeholder="50000" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label>Fecha de inicio</label>
+              <input type="date" [(ngModel)]="form.valid_from" />
+            </div>
+            <div class="form-field">
+              <label>Fecha de vencimiento</label>
+              <input type="date" [(ngModel)]="form.valid_until" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label>Máximo de usos (vacío = ilimitado)</label>
+              <input type="number" [(ngModel)]="form.max_uses" placeholder="100" />
+            </div>
+            <div class="form-field">
+              <label>Descuento máximo en $ (solo para %)</label>
+              <input type="number" [(ngModel)]="form.max_discount_amount"
+                placeholder="Ej: 50000"
+                [disabled]="form.discount_type === 'FIXED'" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Descripción</label>
+            <input type="text" [(ngModel)]="form.description" placeholder="Descripción opcional" />
+          </div>
+
+          <div class="form-check">
+            <input type="checkbox" id="is_active" [(ngModel)]="form.is_active" />
+            <label for="is_active">Cupón activo</label>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeForm()">Cancelar</button>
+          <button class="btn-save" (click)="save()" [disabled]="saving()">
+            {{ saving() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

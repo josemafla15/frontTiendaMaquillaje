@@ -1,0 +1,268 @@
+<div class="orders-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Pedidos</h1>
+      <p class="page-subtitle">{{ totalOrders() }} pedidos en total</p>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters">
+    <div class="search-wrapper">
+      <input
+        type="text"
+        class="filter-input"
+        placeholder="Buscar por nombre o email..."
+        [(ngModel)]="searchFilter"
+        (input)="onSearchInput()"
+        (keyup.enter)="loadOrders(1)"
+      />
+      @if (searching() && loading()) {
+        <span class="search-spinner">Buscando...</span>
+      }
+    </div>
+
+    <select class="filter-select" [(ngModel)]="statusFilter" (change)="loadOrders(1)">
+      @for (s of statuses; track s.value) {
+        <option [value]="s.value">{{ s.label }}</option>
+      }
+    </select>
+
+    <button class="btn-filter" (click)="loadOrders(1)">Buscar</button>
+    <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
+  </div>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  <!-- Loading inicial -->
+  @if (loading() && !searching()) {
+    <div class="loading">Cargando pedidos...</div>
+  }
+
+  <!-- Tabla -->
+  @if (!loading() && orders().length > 0) {
+    <div class="table-wrapper">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Referencia</th>
+            <th>Cliente</th>
+            <th>Ciudad</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr [class.row--searching]="loading() && searching()">
+              <td class="td-ref">
+                <button class="btn-ref" (click)="openDetail(order)">
+                  {{ order.wompi_reference || '—' }}
+                </button>
+              </td>
+              <td>
+                <p class="td-name">{{ order.guest_name }}</p>
+                <p class="td-email">{{ order.guest_email }}</p>
+              </td>
+              <td>{{ order.shipping_city }}</td>
+              <td class="td-total">
+                {{ (+order.total) | currency:'COP':'symbol-narrow':'1.0-0' }}
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+                  {{ getStatusLabel(order.status) }}
+                </span>
+              </td>
+              <td class="td-date">{{ order.created_at | date:'dd/MM/yy HH:mm' }}</td>
+              <td class="td-actions">
+                @if (getNextStatuses(order.status).length > 0) {
+                  <select
+                    class="status-select"
+                    [disabled]="updatingId() === order.id"
+                    (change)="updateStatus(order.id, $any($event.target).value); $any($event.target).value = ''">
+                    <option value="">Cambiar...</option>
+                    @for (s of getNextStatuses(order.status); track s.value) {
+                      <option [value]="s.value">{{ s.label }}</option>
+                    }
+                  </select>
+                }
+                @if (canCancel(order.status)) {
+                  <button
+                    class="btn-cancel"
+                    [disabled]="cancellingId() === order.id"
+                    (click)="cancelOrder(order.id)">
+                    {{ cancellingId() === order.id ? '...' : 'Cancelar' }}
+                  </button>
+                }
+                @if (getNextStatuses(order.status).length === 0 && !canCancel(order.status)) {
+                  <span class="td-final">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    @if (totalPages() > 1) {
+      <div class="pagination">
+        <button
+          class="page-btn"
+          [disabled]="currentPage() === 1"
+          (click)="loadOrders(1)">
+          «
+        </button>
+        <button
+          class="page-btn"
+          [disabled]="currentPage() === 1"
+          (click)="loadOrders(currentPage() - 1)">
+          ‹
+        </button>
+
+        <span class="page-info">
+          Página {{ currentPage() }} de {{ totalPages() }}
+        </span>
+
+        <button
+          class="page-btn"
+          [disabled]="currentPage() === totalPages()"
+          (click)="loadOrders(currentPage() + 1)">
+          ›
+        </button>
+        <button
+          class="page-btn"
+          [disabled]="currentPage() === totalPages()"
+          (click)="loadOrders(totalPages())">
+          »
+        </button>
+      </div>
+    }
+  }
+
+  <!-- Sin resultados -->
+  @if (!loading() && orders().length === 0 && !error()) {
+    <div class="empty">
+      @if (searchFilter || statusFilter) {
+        <p>No se encontraron pedidos con ese criterio de búsqueda.</p>
+        <button class="btn-clear" (click)="clearFilters()">Limpiar filtros</button>
+      } @else {
+        <p>No hay pedidos registrados.</p>
+      }
+    </div>
+  }
+
+</div>
+
+<!-- Modal detalle -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>Detalle del pedido</h2>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+
+      @if (loadingDetail()) {
+        <div class="modal-loading">Cargando detalle...</div>
+      }
+
+      @if (!loadingDetail() && selectedOrder(); as order) {
+        <div class="modal-body">
+
+          <div class="detail-section">
+            <h3>Información general</h3>
+            <div class="detail-grid">
+              <div><span class="label">Referencia</span><span>{{ order.wompi_reference || '—' }}</span></div>
+              <div>
+                <span class="label">Estado</span>
+                <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+                  {{ getStatusLabel(order.status) }}
+                </span>
+              </div>
+              <div><span class="label">Fecha</span><span>{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</span></div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Cliente</h3>
+            <div class="detail-grid">
+              <div><span class="label">Nombre</span><span>{{ order.guest_name }}</span></div>
+              <div><span class="label">Email</span><span>{{ order.guest_email }}</span></div>
+              <div><span class="label">Teléfono</span><span>{{ order.shipping_phone || '—' }}</span></div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Envío</h3>
+            <div class="detail-grid">
+              <div><span class="label">Nombre destinatario</span><span>{{ order.shipping_name }}</span></div>
+              <div><span class="label">Dirección</span><span>{{ order.shipping_address }}</span></div>
+              <div><span class="label">Ciudad</span><span>{{ order.shipping_city }}</span></div>
+              <div><span class="label">Departamento</span><span>{{ order.shipping_department }}</span></div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Productos</h3>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>SKU</th>
+                  <th>Cant.</th>
+                  <th>Precio unit.</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of order.items; track item.id) {
+                  <tr>
+                    <td>
+                      <p>{{ item.product_name }}</p>
+                      <p class="td-email">{{ item.variant_name }}</p>
+                    </td>
+                    <td>{{ item.sku }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ (+item.unit_price) | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                    <td>{{ (+item.subtotal) | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="detail-section">
+            <div class="totals">
+              <div class="totals-row"><span>Subtotal</span><span>{{ (+order.subtotal) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
+              <div class="totals-row"><span>Descuento</span><span>- {{ (+order.discount_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
+              <div class="totals-row"><span>Envío</span><span>{{ (+order.shipping_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
+              <div class="totals-row totals-total"><span>Total</span><span>{{ (+order.total) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
+            </div>
+          </div>
+
+          @if (canCancel(order.status)) {
+            <div class="modal-footer">
+              <button
+                class="btn-cancel"
+                [disabled]="cancellingId() === order.id"
+                (click)="cancelOrder(order.id)">
+                {{ cancellingId() === order.id ? 'Cancelando...' : 'Cancelar pedido' }}
+              </button>
+            </div>
+          }
+
+        </div>
+      }
+
+    </div>
+  </div>
+}

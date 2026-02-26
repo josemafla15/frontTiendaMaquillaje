@@ -1,0 +1,212 @@
+<div class="inventory-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Inventario</h1>
+      <p class="page-subtitle">
+        @if (outOfStockCount() > 0 || lowStockCount() > 0) {
+          {{ outOfStockCount() }} agotados · {{ lowStockCount() }} con stock bajo
+        } @else {
+          Todo el inventario está en orden
+        }
+      </p>
+    </div>
+    <button class="btn-refresh" (click)="refresh()" [disabled]="loading()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M23 4v6h-6"/>
+        <path d="M1 20v-6h6"/>
+        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+      </svg>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Tarjetas resumen -->
+  <div class="summary-cards">
+    <div class="summary-card summary-card--out">
+      <span class="summary-card__number">{{ outOfStockCount() }}</span>
+      <span class="summary-card__label">Agotados</span>
+    </div>
+    <div class="summary-card summary-card--low">
+      <span class="summary-card__number">{{ lowStockCount() }}</span>
+      <span class="summary-card__label">Stock bajo</span>
+    </div>
+    <div class="summary-card summary-card--total">
+      <span class="summary-card__number">{{ allStock().length }}</span>
+      <span class="summary-card__label">Total variantes</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button
+      class="tab"
+      [class.tab--active]="activeTab() === 'alerts'"
+      (click)="setTab('alerts')">
+      ⚠ Alertas
+      @if (alerts().length > 0) {
+        <span class="tab-badge">{{ alerts().length }}</span>
+      }
+    </button>
+    <button
+      class="tab"
+      [class.tab--active]="activeTab() === 'all'"
+      (click)="setTab('all')">
+      Todo el stock
+    </button>
+  </div>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading">Cargando inventario...</div>
+  }
+
+  <!-- Tab: Alertas -->
+  @if (!loading() && activeTab() === 'alerts') {
+    @if (alerts().length === 0) {
+      <div class="empty">
+        <div class="empty-icon">✓</div>
+        <p>No hay alertas de inventario.</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>SKU</th>
+              <th>Disponible</th>
+              <th>Reservado</th>
+              <th>Total</th>
+              <th>Umbral</th>
+              <th>Estado</th>
+              <th>Ajustar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alert of alerts(); track alert.id) {
+              <tr [ngClass]="alert.is_out_of_stock ? 'row--out' : 'row--low'">
+                <td class="td-product">{{ alert.product_name }}</td>
+                <td class="td-sku">{{ alert.variant_sku }}</td>
+                <td class="td-available">{{ alert.available }}</td>
+                <td>{{ alert.reserved }}</td>
+                <td>{{ alert.quantity }}</td>
+                <td>{{ alert.low_stock_threshold }}</td>
+                <td>
+                  <span class="stock-badge" [ngClass]="getStockClass(alert)">
+                    {{ getStockLabel(alert) }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn-edit-stock" (click)="openStockModal(alert)">Editar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <!-- Tab: Todo el stock -->
+  @if (!loading() && activeTab() === 'all') {
+    @if (allStock().length === 0) {
+      <div class="empty"><p>No hay productos en inventario.</p></div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>SKU</th>
+              <th>Disponible</th>
+              <th>Reservado</th>
+              <th>Total</th>
+              <th>Umbral</th>
+              <th>Estado</th>
+              <th>Ajustar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (stock of allStock(); track stock.id) {
+              <tr>
+                <td class="td-product">{{ stock.product_name }}</td>
+                <td class="td-sku">{{ stock.variant_sku }}</td>
+                <td class="td-available">{{ stock.available }}</td>
+                <td>{{ stock.reserved }}</td>
+                <td>{{ stock.quantity }}</td>
+                <td>{{ stock.low_stock_threshold }}</td>
+                <td>
+                  <span class="stock-badge" [ngClass]="getStockClass(stock)">
+                    {{ getStockLabel(stock) }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn-edit-stock" (click)="openStockModal(stock)">Editar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+</div>
+
+<!-- Modal ajuste stock -->
+@if (showStockModal()) {
+  <div class="modal-overlay" (click)="closeStockModal()">
+    <div class="modal modal--small" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>Ajustar stock</h2>
+        <button class="modal-close" (click)="closeStockModal()">✕</button>
+      </div>
+
+      @if (selectedStock(); as stock) {
+        <div class="modal-body">
+          <p class="stock-modal-info">
+            <strong>{{ stock.product_name }}</strong><br>
+            <span class="td-sku">{{ stock.variant_sku }}</span>
+          </p>
+
+          <div class="stock-field">
+            <label>Nueva cantidad total</label>
+            <input
+              type="number"
+              min="0"
+              class="stock-input"
+              [ngModel]="newQuantity()"
+              (ngModelChange)="newQuantity.set($event)"
+            />
+            <p class="stock-hint">
+              Reservado: {{ stock.reserved }} · Disponible resultante: {{ newQuantity() - stock.reserved }}
+            </p>
+          </div>
+
+          @if (stockError()) {
+            <div class="error-msg">{{ stockError() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button class="btn-clear" (click)="closeStockModal()">Cancelar</button>
+            <button
+              class="btn-filter"
+              [disabled]="updatingStock()"
+              (click)="saveStock()">
+              {{ updatingStock() ? 'Guardando...' : 'Guardar' }}
+            </button>
+          </div>
+        </div>
+      }
+
+    </div>
+  </div>
+}

@@ -15,7 +15,7 @@
       <!-- Imagen -->
       <div class="detail__gallery">
         <img
-          [src]="selectedVariant()?.image || product()!.cover_image || 'assets/placeholder.jpg'"
+          [src]="selectedVariant()?.image || product()!.cover_image"
           [alt]="product()!.name"
           class="detail__main-image"
         />
@@ -48,7 +48,7 @@
         @if (product()!.variants.length > 1) {
           <div class="detail__variants">
             <p class="detail__variants-label">
-              Tono: <strong>{{ selectedVariant()?.name }}</strong>
+              Variante: <strong>{{ selectedVariant()?.name }}</strong>
               <!-- Indica si el tono seleccionado está en oferta -->
               @if (selectedVariant()?.sale_price) {
                 <span class="detail__variant-sale-hint">— en oferta</span>

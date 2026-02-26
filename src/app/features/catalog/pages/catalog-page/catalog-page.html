@@ -8,10 +8,11 @@
       @for (category of categories(); track category.id) {
         <button class="category-pill" (click)="onCategoryFilter(category.slug)">
           <div class="category-pill__image">
-            <img
-              [src]="category.image || 'assets/placeholder.jpg'"
-              [alt]="category.name"
-            />
+            @if (category.image) {
+              <img [src]="category.image" [alt]="category.name" />
+            } @else {
+              <div class="category-pill__no-image"></div>
+            }
           </div>
           <span>{{ category.name | uppercase }}</span>
         </button>

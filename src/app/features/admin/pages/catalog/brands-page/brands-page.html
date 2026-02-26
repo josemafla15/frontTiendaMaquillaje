@@ -1,0 +1,121 @@
+<div class="brands-page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Marcas</h1>
+      <p class="page-subtitle">{{ brands().length }} marcas registradas</p>
+    </div>
+    <button class="btn-create" (click)="openCreate()">+ Nueva marca</button>
+  </div>
+
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading">Cargando marcas...</div>
+  }
+
+  @if (!loading() && brands().length > 0) {
+    <div class="table-wrapper">
+      <table class="brands-table">
+        <thead>
+          <tr>
+            <th>Logo</th>
+            <th>Nombre</th>
+            <th>Slug</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (brand of brands(); track brand.id) {
+            <tr>
+              <td>
+                @if (brand.logo) {
+                  <img class="brand-logo" [src]="brand.logo" [alt]="brand.name" />
+                } @else {
+                  <div class="brand-logo-empty">—</div>
+                }
+              </td>
+              <td class="td-name">{{ brand.name }}</td>
+              <td class="td-slug">{{ brand.slug }}</td>
+              <td class="td-desc">{{ brand.description || '—' }}</td>
+              <td>
+                <span class="status-badge" [class.status--active]="brand.is_active" [class.status--inactive]="!brand.is_active">
+                  {{ brand.is_active ? 'Activa' : 'Inactiva' }}
+                </span>
+              </td>
+              <td class="td-actions">
+                <button class="btn-edit" (click)="openEdit(brand)" title="Editar">✏</button>
+                <button class="btn-delete" (click)="delete(brand)" title="Eliminar">🗑</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!loading() && brands().length === 0 && !error()) {
+    <div class="empty">
+      <p>No hay marcas registradas.</p>
+      <button class="btn-create" (click)="openCreate()">Crear primera marca</button>
+    </div>
+  }
+
+</div>
+
+@if (showForm()) {
+  <div class="modal-overlay" (click)="closeForm()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>{{ editingSlug() ? 'Editar marca' : 'Nueva marca' }}</h2>
+        <button class="modal-close" (click)="closeForm()">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Nombre *</label>
+            <input type="text" [(ngModel)]="form.name" (input)="autoSlug()" placeholder="MAC Cosmetics" />
+          </div>
+          <div class="form-field">
+            <label>Slug *</label>
+            <input type="text" [(ngModel)]="form.slug" placeholder="mac-cosmetics" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Descripción</label>
+          <textarea [(ngModel)]="form.description" rows="3" placeholder="Descripción opcional"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label>Logo</label>
+          <input type="file" accept="image/*" (change)="onLogoChange($event)" />
+          @if (logoPreview()) {
+            <img class="logo-preview" [src]="logoPreview()!" alt="Preview" />
+          }
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="is_active" [(ngModel)]="form.is_active" />
+          <label for="is_active">Marca activa</label>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeForm()">Cancelar</button>
+        <button class="btn-save" (click)="save()" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

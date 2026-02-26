@@ -1,0 +1,210 @@
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  background: #f7f3f5;
+}
+
+// ---- Sidebar ----
+.sidebar {
+  background: #2a1a1f;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.25rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  &__logo {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #fff;
+  }
+
+  &__tag {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background: #c0497a;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+
+    &--active {
+      background: rgba(192, 73, 122, 0.2);
+      color: #e87aaa;
+
+      &:hover {
+        background: rgba(192, 73, 122, 0.25);
+        color: #e87aaa;
+      }
+    }
+  }
+
+  &__footer {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__user {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__logout {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    transition: color 0.2s;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      color: #e87aaa;
+    }
+  }
+}
+
+// ---- Zona derecha ----
+.admin-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f7f3f5;
+}
+
+// ---- Topbar ----
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 56px;
+  background: #2a1a1f;
+  border-bottom: 1px solid rgba(192, 73, 122, 0.3);
+  flex-shrink: 0;
+
+  &__page-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  &__user-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e87aaa;
+    background: rgba(192, 73, 122, 0.15);
+    border: 1px solid rgba(192, 73, 122, 0.3);
+    border-radius: 20px;
+    padding: 0.3rem 0.8rem;
+
+    svg {
+      stroke: #c0497a;
+    }
+  }
+}
+
+// ---- Contenido ----
+.admin-content {
+  flex: 1;
+  padding: 2.5rem;
+  overflow-y: auto;
+}
+
+// ---- Responsive ----
+@media (max-width: 768px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 1rem;
+
+    &__nav {
+      flex-direction: row;
+    }
+
+    &__footer {
+      flex-direction: row;
+      align-items: center;
+      border-top: none;
+      padding-top: 0;
+      margin-left: auto;
+    }
+  }
+
+  .admin-content {
+    padding: 1.5rem;
+  }
+}

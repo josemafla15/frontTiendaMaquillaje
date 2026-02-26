@@ -1,0 +1,289 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Order {
+  id: string;
+  status: string;
+  guest_name: string;
+  guest_email: string;
+  shipping_city: string;
+  shipping_department: string;
+  shipping_phone: string;
+  subtotal: string;
+  discount_amount: string;
+  shipping_amount: string;
+  total: string;
+  wompi_reference: string;
+  created_at: string;
+  items: OrderItem[];
+  shipping_name: string;
+  shipping_address: string;
+  wompi_transaction_id: string;
+}
+
+export interface OrderItem {
+  id: string;
+  product_name: string;
+  variant_name: string;
+  sku: string;
+  unit_price: string;
+  quantity: number;
+  subtotal: string;
+}
+
+export interface StockAlert {
+  id: string;
+  variant_sku: string;
+  product_name: string;
+  quantity: number;
+  reserved: number;
+  available: number;
+  is_out_of_stock: boolean;
+  is_low_stock: boolean;
+  low_stock_threshold: number;
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string;
+  discount_type: 'PERCENTAGE' | 'FIXED';
+  discount_value: string;
+  max_discount_amount: string | null;
+  minimum_order_amount: string;
+  max_uses: number | null;
+  used_count: number;
+  valid_from: string;
+  valid_until: string | null;
+  is_active: boolean;
+  is_valid: boolean;
+}
+
+export interface Brand {
+  id: string;
+  name: string;
+  slug: string;
+  logo: string | null;
+  description: string;
+  is_active: boolean;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  parent: string | null;
+  image: string | null;
+  is_active: boolean;
+  children: Category[];
+}
+
+export interface ProductList {
+  id: string;
+  name: string;
+  slug: string;
+  brand_name: string;
+  cover_image: string | null;
+  short_description: string;
+  base_price: string;
+  variant_count: number;
+  is_active: boolean;
+  is_featured: boolean;
+  has_discount: boolean;
+}
+
+export interface VariantRead {
+  id: string;
+  sku: string;
+  name: string;
+  price: string;
+  sale_price: string | null;
+  effective_price: string;
+  color_code: string;
+  weight_grams: number;
+  is_active: boolean;
+  stock: {
+    quantity: number;
+    reserved: number;
+    available: number;
+    is_out_of_stock: boolean;
+    is_low_stock: boolean;
+  };
+  attribute_values: { attribute_name: string; value: string }[];
+}
+
+export interface ProductDetail {
+  id: string;
+  name: string;
+  slug: string;
+  brand: Brand;
+  categories: Category[];
+  description: string;
+  short_description: string;
+  cover_image: string | null;
+  gallery: { id: string; image: string; alt_text: string; order: number }[];
+  variants: VariantRead[];
+  is_active: boolean;
+  is_featured: boolean;
+  meta_title: string;
+  meta_description: string;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export interface OrderFilters {
+  status?: string;
+  search?: string;
+  page?: number;
+}
+
+export interface ProductFilters {
+  search?: string;
+  brand?: string;
+  is_active?: boolean;
+  page?: number;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AdminService {
+
+  private readonly API = 'http://127.0.0.1:8000/api';
+
+  constructor(private http: HttpClient) {}
+
+  // ---- Pedidos ----
+  getOrders(filters: OrderFilters = {}): Observable<PaginatedResponse<Order>> {
+    let params = new HttpParams();
+    if (filters.status) params = params.set('status', filters.status);
+    if (filters.search) params = params.set('search', filters.search);
+    if (filters.page) params = params.set('page', filters.page.toString());
+    return this.http.get<PaginatedResponse<Order>>(`${this.API}/orders/`, { params });
+  }
+
+  updateOrderStatus(orderId: string, status: string): Observable<{ id: string; status: string }> {
+    return this.http.patch<{ id: string; status: string }>(
+      `${this.API}/orders/${orderId}/status/`,
+      { status }
+    );
+  }
+
+  getOrderDetail(orderId: string): Observable<Order> {
+    return this.http.get<Order>(`${this.API}/orders/${orderId}/`);
+  }
+
+  cancelOrder(orderId: string): Observable<{ id: string; status: string }> {
+    return this.http.post<{ id: string; status: string }>(
+      `${this.API}/orders/${orderId}/cancel/`,
+      {}
+    );
+  }
+
+  // ---- Stock ----
+  getLowStock(): Observable<{ count: number; results: StockAlert[] }> {
+    return this.http.get<{ count: number; results: StockAlert[] }>(
+      `${this.API}/inventory/stock/low-stock/`
+    );
+  }
+
+  getAllStock(): Observable<{ count: number; results: StockAlert[] }> {
+    return this.http.get<{ count: number; results: StockAlert[] }>(
+      `${this.API}/inventory/stock/`
+    );
+  }
+
+  updateStock(id: string, quantity: number): Observable<StockAlert> {
+    return this.http.patch<StockAlert>(`${this.API}/inventory/stock/${id}/`, { quantity });
+  }
+
+  // ---- Cupones ----
+  getCoupons(): Observable<PaginatedResponse<Coupon>> {
+    return this.http.get<PaginatedResponse<Coupon>>(`${this.API}/promotions/coupons/`);
+  }
+
+  createCoupon(data: Partial<Coupon>): Observable<Coupon> {
+    return this.http.post<Coupon>(`${this.API}/promotions/coupons/`, data);
+  }
+
+  updateCoupon(id: string, data: Partial<Coupon>): Observable<Coupon> {
+    return this.http.patch<Coupon>(`${this.API}/promotions/coupons/${id}/`, data);
+  }
+
+  deleteCoupon(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.API}/promotions/coupons/${id}/`);
+  }
+
+  // ---- Marcas ----
+  getBrands(): Observable<PaginatedResponse<Brand>> {
+    return this.http.get<PaginatedResponse<Brand>>(`${this.API}/catalog/brands/`);
+  }
+
+  createBrand(data: FormData): Observable<Brand> {
+    return this.http.post<Brand>(`${this.API}/catalog/brands/`, data);
+  }
+
+  updateBrand(slug: string, data: FormData): Observable<Brand> {
+    return this.http.patch<Brand>(`${this.API}/catalog/brands/${slug}/`, data);
+  }
+
+  deleteBrand(slug: string): Observable<void> {
+    return this.http.delete<void>(`${this.API}/catalog/brands/${slug}/`);
+  }
+
+  // ---- Productos ----
+  getProducts(filters: ProductFilters = {}): Observable<PaginatedResponse<ProductList>> {
+    let params = new HttpParams();
+    if (filters.search) params = params.set('search', filters.search);
+    if (filters.brand) params = params.set('brand', filters.brand);
+    if (filters.is_active !== undefined) params = params.set('is_active', filters.is_active.toString());
+    if (filters.page) params = params.set('page', filters.page.toString());
+    return this.http.get<PaginatedResponse<ProductList>>(`${this.API}/catalog/products/`, { params });
+  }
+
+  getProductDetail(slug: string): Observable<ProductDetail> {
+    return this.http.get<ProductDetail>(`${this.API}/catalog/products/${slug}/`);
+  }
+
+  createProduct(data: FormData): Observable<ProductDetail> {
+    return this.http.post<ProductDetail>(`${this.API}/catalog/products/`, data);
+  }
+
+  updateProduct(slug: string, data: FormData): Observable<ProductDetail> {
+    return this.http.patch<ProductDetail>(`${this.API}/catalog/products/${slug}/`, data);
+  }
+
+  deleteProduct(slug: string): Observable<void> {
+    return this.http.delete<void>(`${this.API}/catalog/products/${slug}/`);
+  }
+
+  // ---- Variantes ----
+  addVariant(productSlug: string, data: FormData): Observable<VariantRead> {
+    return this.http.post<VariantRead>(
+      `${this.API}/catalog/products/${productSlug}/add-variant/`,
+      data
+    );
+  }
+
+  updateVariant(variantId: string, data: Partial<VariantRead>): Observable<VariantRead> {
+    return this.http.patch<VariantRead>(`${this.API}/catalog/variants/${variantId}/`, data);
+  }
+
+  deleteVariant(variantId: string): Observable<void> {
+    return this.http.delete<void>(`${this.API}/catalog/variants/${variantId}/`);
+  }
+
+  // ---- Categorías (solo lectura para selects) ----
+  getCategories(): Observable<PaginatedResponse<Category>> {
+    return this.http.get<PaginatedResponse<Category>>(`${this.API}/catalog/categories/`);
+  }
+  updateVariantForm(variantId: string, data: FormData): Observable<VariantRead> {
+  return this.http.patch<VariantRead>(`${this.API}/catalog/variants/${variantId}/`, data);
+}
+}

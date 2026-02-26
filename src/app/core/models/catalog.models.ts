@@ -82,6 +82,8 @@ export interface ProductList {
   is_active: boolean;
   is_featured: boolean;
   has_discount?: boolean;
+  variant_colors?: string[];
+  variant_images?: { color_code: string; image: string | null }[];
 }
 
 export interface PaginatedResponse<T> {

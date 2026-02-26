@@ -1,0 +1,107 @@
+<div class="dashboard-page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Resumen general del panel</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Cargando...</div>
+  }
+
+  @if (!loading()) {
+
+    <!-- Métricas principales -->
+    <div class="metrics-grid">
+
+      <div class="metric-card">
+        <div class="metric-card__icon metric-card__icon--orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+        </div>
+        <div class="metric-card__info">
+          <span class="metric-card__number">{{ totalOrders() }}</span>
+          <span class="metric-card__label">Pedidos totales</span>
+        </div>
+        <a routerLink="/admin/pedidos" class="metric-card__link">Ver todos →</a>
+      </div>
+
+      <div class="metric-card" [class.metric-card--alert]="outOfStock() > 0">
+        <div class="metric-card__icon metric-card__icon--stock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/>
+            <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
+          </svg>
+        </div>
+        <div class="metric-card__info">
+          <span class="metric-card__number">{{ outOfStock() }}</span>
+          <span class="metric-card__label">Productos agotados</span>
+          @if (lowStock() > 0) {
+            <span class="metric-card__sub">+ {{ lowStock() }} con stock bajo</span>
+          }
+        </div>
+        <a routerLink="/admin/inventario" class="metric-card__link">Ver inventario →</a>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-card__icon metric-card__icon--coupons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M7 7h.01M17 17h.01"/>
+            <path d="M3 7a4 4 0 014-4h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7z"/>
+            <path d="M7 17L17 7"/>
+          </svg>
+        </div>
+        <div class="metric-card__info">
+          <span class="metric-card__number">{{ activeCoupons() }}</span>
+          <span class="metric-card__label">Cupones activos y válidos</span>
+        </div>
+        <a routerLink="/admin/cupones" class="metric-card__link">Ver cupones →</a>
+      </div>
+
+    </div>
+
+    <!-- Pedidos por estado -->
+    @if (statusEntries().length > 0) {
+      <div class="section">
+        <h2 class="section-title">Pedidos por estado</h2>
+        <div class="status-grid">
+          @for (entry of statusEntries(); track entry[0]) {
+            <div class="status-card">
+              <span class="status-card__count">{{ entry[1] }}</span>
+              <span class="status-card__label">{{ STATUS_LABELS[entry[0]] || entry[0] }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Alertas de stock -->
+    @if (stockAlerts().length > 0) {
+      <div class="section">
+        <h2 class="section-title">Alertas de inventario</h2>
+        <div class="alerts-list">
+          @for (alert of stockAlerts(); track alert.id) {
+            <div class="alert-row" [class.alert-row--out]="alert.is_out_of_stock">
+              <div>
+                <p class="alert-row__name">{{ alert.product_name }}</p>
+                <p class="alert-row__sku">{{ alert.variant_sku }}</p>
+              </div>
+              <span class="alert-row__qty">{{ alert.available }} disponibles</span>
+              <span class="stock-badge" [class.stock--out]="alert.is_out_of_stock" [class.stock--low]="!alert.is_out_of_stock">
+                {{ alert.is_out_of_stock ? 'Agotado' : 'Stock bajo' }}
+              </span>
+            </div>
+          }
+        </div>
+        <a routerLink="/admin/inventario" class="link-more">Ver inventario completo →</a>
+      </div>
+    }
+
+  }
+
+</div>

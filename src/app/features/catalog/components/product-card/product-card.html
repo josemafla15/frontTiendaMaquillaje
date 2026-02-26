@@ -1,17 +1,20 @@
 <div class="product-card">
   <a [routerLink]="['/producto', product.slug]" class="product-card__image-link">
-    <img
-      [src]="product.cover_image || 'assets/placeholder.jpg'"
-      [alt]="product.name"
-      class="product-card__image"
-      loading="lazy"
-    />
+    @if (currentImage) {
+      <img
+        [src]="currentImage"
+        [alt]="product.name"
+        class="product-card__image"
+        loading="lazy"
+      />
+    } @else {
+      <div class="product-card__no-image"></div>
+    }
 
     @if (hasDiscount()) {
       <span class="product-card__sale-badge">OFERTA</span>
     }
 
-    <!-- Botón wishlist -->
     <button
       class="product-card__wishlist"
       [class.product-card__wishlist--active]="isInWishlist()"
@@ -30,5 +33,22 @@
     <span class="product-card__price">
       {{ product.base_price | currency:'COP':'symbol-narrow':'1.0-0' }}
     </span>
+
+    @if (visibleColors.length > 0) {
+      <div class="product-card__swatches">
+        @for (color of visibleColors; track color) {
+          <span
+            class="product-card__swatch"
+            [class.product-card__swatch--selected]="selectedColor() === color"
+            [style.background]="color"
+            [title]="color"
+            (click)="selectColor(color, $event)"
+          ></span>
+        }
+        @if (extraColors > 0) {
+          <span class="product-card__swatch-extra">+{{ extraColors }}</span>
+        }
+      </div>
+    }
   </div>
 </div>

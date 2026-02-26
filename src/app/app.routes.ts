@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -24,12 +25,79 @@ export const routes: Routes = [
       import('./features/catalog/pages/wishlist-page/wishlist-page')
         .then(m => m.WishlistPageComponent)
   },
-  // ✅ Sprint 4 — Carrito
   {
     path: 'carrito',
     loadComponent: () =>
       import('./features/cart/pages/cart-page/cart-page')
         .then(m => m.CartPageComponent)
+  },
+  {
+    path: 'admin/login',
+    loadComponent: () =>
+      import('./features/admin/pages/login-page/login-page')
+        .then(m => m.LoginPageComponent)
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/admin/pages/admin-layout/admin-layout')
+        .then(m => m.AdminLayoutComponent),
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/admin/pages/dashboard-page/dashboard-page')
+            .then(m => m.DashboardPageComponent)
+      },
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./features/admin/pages/orders-page/orders-page')
+            .then(m => m.OrdersPageComponent)
+      },
+      {
+        path: 'inventario',
+        loadComponent: () =>
+          import('./features/admin/pages/inventory-page/inventory-page')
+            .then(m => m.InventoryPageComponent)
+      },
+      {
+        path: 'cupones',
+        loadComponent: () =>
+          import('./features/admin/pages/coupons-page/coupons-page')
+            .then(m => m.CouponsPageComponent)
+      },
+      {
+        path: 'catalogo/marcas',
+        loadComponent: () =>
+          import('./features/admin/pages/catalog/brands-page/brands-page')
+            .then(m => m.BrandsPageComponent)
+      },
+      {
+        path: 'catalogo/productos/nuevo',
+        loadComponent: () =>
+          import('./features/admin/pages/catalog/product-detail-page/product-detail-page')
+            .then(m => m.ProductDetailPageComponent)
+      },
+      {
+        path: 'catalogo/productos',
+        loadComponent: () =>
+          import('./features/admin/pages/catalog/products-page/products-page')
+            .then(m => m.ProductsPageComponent)
+      },
+      {
+        path: 'catalogo/productos/:slug',
+        loadComponent: () =>
+          import('./features/admin/pages/catalog/product-detail-page/product-detail-page')
+            .then(m => m.ProductDetailPageComponent)
+      },
+    ]
   },
   {
     path: '**',
