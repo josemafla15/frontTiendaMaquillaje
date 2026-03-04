@@ -34,9 +34,20 @@ export class OrdersPageComponent implements OnInit {
   updatingId = signal<string | null>(null);
   cancellingId = signal<string | null>(null);
 
+  showStatusModal = signal(false);
+  pendingStatus = signal<{ orderId: string; status: string; label: string } | null>(null);
+
+  showSuccessModal = signal(false);
+  successMessage = signal('');
+
+
+  statusSuccessMsg = signal('');
+
   currentPage = signal(1);
   totalPages = signal(1);
   pageSize = 10;
+
+
 
   // Modal detalle
   selectedOrder = signal<Order | null>(null);
@@ -126,17 +137,28 @@ export class OrdersPageComponent implements OnInit {
   }
 
   updateStatus(orderId: string, status: string): void {
-    this.updatingId.set(orderId);
-    this.adminService.updateOrderStatus(orderId, status).subscribe({
-      next: (updated) => {
-        this.orders.update(orders =>
-          orders.map(o => o.id === orderId ? { ...o, status: updated.status } : o)
-        );
-        this.updatingId.set(null);
-      },
-      error: () => this.updatingId.set(null)
-    });
-  }
+  this.updatingId.set(orderId);
+
+  this.adminService.updateOrderStatus(orderId, status).subscribe({
+    next: (updated) => {
+      this.orders.update(orders =>
+        orders.map(o => o.id === orderId ? { ...o, status: updated.status } : o)
+      );
+
+      if (this.selectedOrder()?.id === orderId) {
+        this.selectedOrder.update(o => o ? { ...o, status: updated.status } : o);
+      }
+
+      this.statusSuccessMsg.set(
+        `Estado actualizado correctamente.`
+      );
+
+      this.updatingId.set(null);
+    },
+    error: () => this.updatingId.set(null)
+  });
+}
+
 
   getStatusLabel(value: string): string {
     return this.statuses.find(s => s.value === value)?.label ?? value;
@@ -158,22 +180,16 @@ export class OrdersPageComponent implements OnInit {
 
   getNextStatuses(current: string): { value: string; label: string }[] {
     const flow: Record<string, string[]> = {
-      PENDING_PAYMENT: ['PAYMENT_PROCESSING', 'CANCELLED'],
-      PAYMENT_PROCESSING: ['PAID', 'CANCELLED'],
-      PAID: ['PREPARING', 'CANCELLED'],
+      PAID: ['PREPARING'],
       PREPARING: ['SHIPPED'],
       SHIPPED: ['DELIVERED'],
-      DELIVERED: [],
-      CANCELLED: [],
-      REFUNDED: [],
-      PARTIALLY_REFUNDED: [],
     };
     const next = flow[current] ?? [];
     return this.statuses.filter(s => next.includes(s.value));
   }
 
   canCancel(status: string): boolean {
-    return ['PENDING_PAYMENT', 'PAYMENT_PROCESSING', 'PAID'].includes(status);
+    return ['PENDING_PAYMENT', 'PAYMENT_PROCESSING', 'PAID', 'PREPARING'].includes(status);
   }
 
   clearFilters(): void {
@@ -181,4 +197,75 @@ export class OrdersPageComponent implements OnInit {
     this.searchFilter = '';
     this.loadOrders(1);
   }
+
+  getActionLabel(status: string): string {
+    const labels: Record<string, string> = {
+      PREPARING: 'Iniciar preparación',
+      SHIPPED: 'Marcar enviado',
+      DELIVERED: 'Confirmar entrega',
+    };
+    return labels[status] ?? status;
+  }
+
+  requestStatusChange(orderId: string, status: string, label: string): void {
+    this.pendingStatus.set({ orderId, status, label });
+    this.showStatusModal.set(true);
+  }
+
+  confirmStatusChange(): void {
+    const pending = this.pendingStatus();
+    if (!pending) return;
+
+    this.updatingId.set(pending.orderId);
+
+    this.adminService.updateOrderStatus(pending.orderId, pending.status).subscribe({
+      next: (updated) => {
+
+        this.orders.update(orders =>
+          orders.map(o =>
+            o.id === pending.orderId ? { ...o, status: updated.status } : o
+          )
+        );
+
+        if (this.selectedOrder()?.id === pending.orderId) {
+          this.selectedOrder.update(o =>
+            o ? { ...o, status: updated.status } : o
+          );
+        }
+
+        // 🔥 Cerrar modal confirmación
+        this.showStatusModal.set(false);
+        this.pendingStatus.set(null);
+
+        // 🔥 Abrir modal éxito
+        this.successMessage.set(
+          `El estado fue cambiado a "${this.getStatusLabel(updated.status)}" correctamente.`
+        );
+        this.showSuccessModal.set(true);
+
+        this.updatingId.set(null);
+      },
+      error: () => {
+        this.updatingId.set(null);
+      }
+    });
+  }
+
+
+
+  cancelStatusChange(): void {
+    this.showStatusModal.set(false);
+    this.pendingStatus.set(null);
+  }
+
+  closeStatusSuccess(): void {
+    this.statusSuccessMsg.set('');
+  }
+
+  closeSuccessModal(): void {
+    this.showSuccessModal.set(false);
+    this.successMessage.set('');
+  }
+
+
 }

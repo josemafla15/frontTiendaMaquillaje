@@ -4,11 +4,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { CartService } from '../../../../core/services/cart.service';
 import { Product, Variant } from '../../../../core/models/catalog.models';
+import { ProductReviewsComponent } from '../../components/product-reviews/product-reviews';
 
 @Component({
   selector: 'app-product-detail-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ProductReviewsComponent],
   templateUrl: './product-detail-page.html',
   styleUrl: './product-detail-page.scss'
 })

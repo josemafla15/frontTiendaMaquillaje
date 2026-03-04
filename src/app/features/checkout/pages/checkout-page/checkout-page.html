@@ -1,0 +1,284 @@
+<section class="checkout-page">
+
+  <!-- ── Header ─────────────────────────────────────────────────────────────── -->
+  <div class="checkout-header">
+    <a routerLink="/carrito" class="back-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      Volver al carrito
+    </a>
+    <h1 class="checkout-title">Finalizar compra</h1>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="checkout-layout">
+
+    <!-- ════════════════ COLUMNA IZQUIERDA — Formulario ════════════════ -->
+    <div class="checkout-form-col">
+
+      <!-- Datos de invitado -->
+      @if (isGuest()) {
+        <div class="form-section">
+          <h2 class="section-title">
+            <span class="section-num">01</span>
+            Tus datos
+          </h2>
+          <div class="form-row">
+            <div class="form-field" [class.error]="isInvalid('guest_name')">
+              <label for="guest_name">Nombre completo *</label>
+              <input id="guest_name" type="text" formControlName="guest_name" placeholder="María García">
+              @if (isInvalid('guest_name')) {
+                <span class="error-msg">Ingresa tu nombre completo.</span>
+              }
+            </div>
+            <div class="form-field" [class.error]="isInvalid('guest_email')">
+              <label for="guest_email">Correo electrónico *</label>
+              <input id="guest_email" type="email" formControlName="guest_email" placeholder="maria@email.com">
+              @if (isInvalid('guest_email')) {
+                <span class="error-msg">Ingresa un email válido.</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Datos de envío -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-num">{{ isGuest() ? '02' : '01' }}</span>
+          Datos de envío
+        </h2>
+
+        <div class="form-row">
+          <div class="form-field full" [class.error]="isInvalid('shipping_name')">
+            <label for="shipping_name">Nombre del destinatario *</label>
+            <input id="shipping_name" type="text" formControlName="shipping_name" placeholder="Nombre completo">
+            @if (isInvalid('shipping_name')) {
+              <span class="error-msg">Ingresa el nombre del destinatario.</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Departamento primero para forzar el orden lógico -->
+          <div class="form-field" [class.error]="isInvalid('shipping_department')">
+            <label for="shipping_department">Departamento *</label>
+            <select id="shipping_department" formControlName="shipping_department">
+              <option value="">Selecciona...</option>
+              @for (dept of colombianDepartments; track dept) {
+                <option [value]="dept">{{ dept }}</option>
+              }
+            </select>
+            @if (isInvalid('shipping_department')) {
+              <span class="error-msg">Selecciona un departamento.</span>
+            }
+          </div>
+          <div class="form-field" [class.error]="isInvalid('shipping_city')">
+            <label for="shipping_city">Ciudad *</label>
+            <input id="shipping_city" type="text" formControlName="shipping_city" placeholder="Ej: Pasto">
+            @if (isInvalid('shipping_city')) {
+              <span class="error-msg">Ingresa la ciudad.</span>
+            }
+          </div>
+        </div>
+
+        <!-- Indicador de cálculo de envío inline -->
+        <div class="shipping-inline-status">
+          @if (shippingLoading()) {
+            <span class="status-calculating">
+              <span class="spinner-xs"></span>
+              Calculando costo de envío...
+            </span>
+          } @else if (shippingResult()) {
+            <span class="status-ok">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              {{ shippingResult()!.message }} — entrega en {{ shippingResult()!.estimated_delivery }}
+            </span>
+          } @else if (shippingError()) {
+            <span class="status-error">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              {{ shippingError() }}
+            </span>
+          } @else {
+            <span class="status-hint">Selecciona departamento y ciudad para calcular el envío</span>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-field full" [class.error]="isInvalid('shipping_address')">
+            <label for="shipping_address">Dirección *</label>
+            <input id="shipping_address" type="text" formControlName="shipping_address" placeholder="Calle, número, apartamento...">
+            @if (isInvalid('shipping_address')) {
+              <span class="error-msg">Ingresa la dirección completa.</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field" [class.error]="isInvalid('shipping_phone')">
+            <label for="shipping_phone">Teléfono *</label>
+            <input id="shipping_phone" type="tel" formControlName="shipping_phone" placeholder="+57 300 000 0000">
+            @if (isInvalid('shipping_phone')) {
+              <span class="error-msg">Ingresa un teléfono válido.</span>
+            }
+          </div>
+          <div class="form-field">
+            <label for="shipping_postal_code">Código postal</label>
+            <input id="shipping_postal_code" type="text" formControlName="shipping_postal_code" placeholder="Opcional">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field full">
+            <label for="notes">Notas del pedido</label>
+            <textarea id="notes" formControlName="notes" rows="3" placeholder="Instrucciones especiales para la entrega..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cupón -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-num">{{ isGuest() ? '03' : '02' }}</span>
+          Código de descuento
+        </h2>
+
+        @if (!couponApplied()) {
+          <div class="coupon-row">
+            <div class="form-field" [class.error]="!!couponError()">
+              <input type="text" formControlName="coupon_code" placeholder="Ingresa tu cupón">
+              @if (couponError()) {
+                <span class="error-msg">{{ couponError() }}</span>
+              }
+            </div>
+            <button type="button" class="btn-coupon" (click)="applyCoupon()">Aplicar</button>
+          </div>
+        } @else {
+          <div class="coupon-applied">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Cupón <strong>{{ f('coupon_code').value }}</strong> aplicado
+            <button type="button" class="btn-remove-coupon" (click)="removeCoupon()">Quitar</button>
+          </div>
+        }
+      </div>
+
+    </div><!-- /checkout-form-col -->
+
+    <!-- ════════════════ COLUMNA DERECHA — Resumen ════════════════ -->
+    <aside class="checkout-summary-col">
+      <div class="summary-card">
+        <h2 class="summary-title">Resumen del pedido</h2>
+
+        <!-- Items -->
+        <ul class="summary-items">
+          @for (item of items(); track item.variant.id) {
+            <li class="summary-item">
+              <div class="item-img-wrap">
+                @if (item.variant.image || item.product.cover_image) {
+                  <img [src]="item.variant.image || item.product.cover_image" [alt]="item.product.name">
+                } @else {
+                  <div class="item-img-placeholder">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                  </div>
+                }
+                <span class="item-qty-badge">{{ item.quantity }}</span>
+              </div>
+              <div class="item-info">
+                <p class="item-name">{{ item.product.name }}</p>
+                <p class="item-variant">{{ item.variant.name }}</p>
+              </div>
+              <p class="item-price">
+                {{ (parseFloat(item.variant.effective_price) * item.quantity) | currency:'COP':'symbol-narrow':'1.0-0' }}
+              </p>
+            </li>
+          }
+        </ul>
+
+        <div class="summary-divider"></div>
+
+        <!-- Totales -->
+        <div class="summary-totals">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span>{{ subtotal() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+          </div>
+
+          @if (discountAmount() > 0) {
+            <div class="total-row discount">
+              <span>Descuento</span>
+              <span>– {{ discountAmount() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+          }
+
+          <!-- IVA 19% -->
+          <div class="total-row iva">
+            <span>IVA (19%)</span>
+            <span>{{ ivaPreview() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+          </div>
+
+          <!-- Envío -->
+          <div class="total-row shipping-row">
+            <span>Envío</span>
+            <span>
+              @if (shippingLoading()) {
+                <span class="shipping-dots">
+                  <span></span><span></span><span></span>
+                </span>
+              } @else if (shippingResult()) {
+                @if (shippingResult()!.is_free) {
+                  <span class="free-shipping">¡Gratis!</span>
+                } @else {
+                  {{ shippingResult()!.price | currency:'COP':'symbol-narrow':'1.0-0' }}
+                }
+              } @else {
+                <span class="shipping-pending">—</span>
+              }
+            </span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="total-row grand-total">
+            <span>Total</span>
+            <span>{{ total() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+          </div>
+
+          <p class="iva-note">* Precios incluyen IVA del 19%</p>
+        </div>
+
+        @if (submitError()) {
+          <div class="submit-error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            {{ submitError() }}
+          </div>
+        }
+
+        <button type="submit" class="btn-pay" [disabled]="submitting() || form.invalid">
+          @if (submitting()) {
+            <span class="btn-spinner"></span>
+            Procesando...
+          } @else {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+              <line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+            Pagar con Wompi
+          }
+        </button>
+
+        <p class="secure-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Pago 100% seguro con cifrado SSL
+        </p>
+      </div>
+    </aside>
+
+  </form>
+</section>

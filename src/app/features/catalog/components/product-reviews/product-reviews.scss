@@ -1,0 +1,150 @@
+.reviews {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid #eee;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  &__title { font-size: 1.4rem; margin: 0; }
+  &__avg { color: #666; font-size: 0.95rem; }
+
+  &__write-btn {
+    margin-left: auto;
+    padding: 0.5rem 1.2rem;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    &:hover { background: #333; }
+  }
+
+  &__form {
+    background: #fafafa;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  &__input, &__textarea {
+    padding: 0.6rem;
+    border: 1px solid #ddd;
+    font-family: inherit;
+    font-size: 0.95rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  &__form-actions {
+    display: flex;
+    gap: 1rem;
+  }
+
+  &__submit {
+    padding: 0.6rem 1.5rem;
+    background: #c2185b;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+
+  &__cancel {
+    padding: 0.6rem 1rem;
+    background: transparent;
+    border: 1px solid #ccc;
+    cursor: pointer;
+  }
+
+  &__error { color: #c00; font-size: 0.85rem; }
+  &__success { color: #2e7d32; margin-bottom: 1rem; }
+  &__empty { color: #999; font-style: italic; }
+
+  &__list { display: flex; flex-direction: column; gap: 1.5rem; }
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+
+  .star {
+    font-size: 1.4rem;
+    color: #ddd;
+    background: none;
+    border: none;
+    cursor: default;
+    padding: 0;
+    transition: color 0.1s;
+
+    &--active { color: #f5a623; }
+  }
+
+  &--input .star {
+    cursor: pointer;
+    &:hover { color: #f5a623; }
+  }
+}
+
+.review-card {
+  padding: 1.2rem;
+  border: 1px solid #eee;
+  background: #fff;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__verified { font-size: 0.75rem; color: #2e7d32; }
+  &__title { margin: 0.3rem 0; font-size: 1rem; }
+  &__body { color: #444; font-size: 0.9rem; line-height: 1.5; }
+
+  &__images {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    img { width: 70px; height: 70px; object-fit: cover; border-radius: 4px; }
+  }
+
+  &__meta { font-size: 0.75rem; color: #999; display: block; margin-top: 0.5rem; }
+
+  &__delete {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: #c00;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.reviews__verify-msg {
+  font-size: 0.9rem;
+  color: #444;
+  line-height: 1.5;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  background: #fff8f0;
+  border-left: 3px solid #f5a623;
+  border-radius: 4px;
+}
+
+.reviews__verified-email {
+  font-size: 0.85rem;
+  color: #2e7d32;
+  margin-bottom: 0.5rem;
+}

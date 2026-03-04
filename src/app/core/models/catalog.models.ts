@@ -105,3 +105,22 @@ export interface ProductFilters {
   ordering?: string;
   page?: number;
 }
+
+export interface ReviewImage {
+  id: string;
+  image: string;
+  order: number;
+}
+
+export interface Review {
+  id: string;
+  product: string;
+  reviewer_email: string;  // ← antes era user_email
+  rating: number;
+  title: string;
+  body: string;
+  is_verified_purchase: boolean;
+  is_approved: boolean;
+  images: ReviewImage[];
+  created_at: string;
+}

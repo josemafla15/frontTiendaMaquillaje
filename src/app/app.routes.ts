@@ -31,6 +31,20 @@ export const routes: Routes = [
       import('./features/cart/pages/cart-page/cart-page')
         .then(m => m.CartPageComponent)
   },
+  // ── Sprint 5: Checkout ────────────────────────────────────────────────────
+  {
+    path: 'checkout',
+    loadComponent: () =>
+      import('./features/checkout/pages/checkout-page/checkout-page')
+        .then(m => m.CheckoutPageComponent)
+  },
+  {
+    path: 'orden-confirmada',
+    loadComponent: () =>
+      import('./features/checkout/pages/order-confirmation-page/order-confirmation-page')
+        .then(m => m.OrderConfirmationPageComponent)
+  },
+  // ── Admin ─────────────────────────────────────────────────────────────────
   {
     path: 'admin/login',
     loadComponent: () =>
@@ -97,6 +111,11 @@ export const routes: Routes = [
           import('./features/admin/pages/catalog/product-detail-page/product-detail-page')
             .then(m => m.ProductDetailPageComponent)
       },
+      {
+        path: 'reembolsos',
+        loadComponent: () =>
+          import('./features/admin/pages/refunds-page/refunds-page').then(m => m.RefundsPageComponent)
+      }
     ]
   },
   {

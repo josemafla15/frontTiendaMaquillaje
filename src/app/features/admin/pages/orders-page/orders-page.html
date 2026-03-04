@@ -56,54 +56,41 @@
             <th>Total</th>
             <th>Estado</th>
             <th>Fecha</th>
-            <th>Acción</th>
+            <th>Ver</th>
           </tr>
         </thead>
         <tbody>
           @for (order of orders(); track order.id) {
-            <tr [class.row--searching]="loading() && searching()">
+            <tr>
               <td class="td-ref">
-                <button class="btn-ref" (click)="openDetail(order)">
-                  {{ order.wompi_reference || '—' }}
-                </button>
+                {{ order.wompi_reference || '—' }}
               </td>
+
               <td>
                 <p class="td-name">{{ order.guest_name }}</p>
                 <p class="td-email">{{ order.guest_email }}</p>
               </td>
+
               <td>{{ order.shipping_city }}</td>
+
               <td class="td-total">
                 {{ (+order.total) | currency:'COP':'symbol-narrow':'1.0-0' }}
               </td>
+
               <td>
                 <span class="status-badge" [ngClass]="getStatusClass(order.status)">
                   {{ getStatusLabel(order.status) }}
                 </span>
               </td>
-              <td class="td-date">{{ order.created_at | date:'dd/MM/yy HH:mm' }}</td>
+
+              <td class="td-date">
+                {{ order.created_at | date:'dd/MM/yy HH:mm' }}
+              </td>
+
               <td class="td-actions">
-                @if (getNextStatuses(order.status).length > 0) {
-                  <select
-                    class="status-select"
-                    [disabled]="updatingId() === order.id"
-                    (change)="updateStatus(order.id, $any($event.target).value); $any($event.target).value = ''">
-                    <option value="">Cambiar...</option>
-                    @for (s of getNextStatuses(order.status); track s.value) {
-                      <option [value]="s.value">{{ s.label }}</option>
-                    }
-                  </select>
-                }
-                @if (canCancel(order.status)) {
-                  <button
-                    class="btn-cancel"
-                    [disabled]="cancellingId() === order.id"
-                    (click)="cancelOrder(order.id)">
-                    {{ cancellingId() === order.id ? '...' : 'Cancelar' }}
-                  </button>
-                }
-                @if (getNextStatuses(order.status).length === 0 && !canCancel(order.status)) {
-                  <span class="td-final">—</span>
-                }
+                <button class="btn-ref" (click)="openDetail(order)">
+                  Ver detalle
+                </button>
               </td>
             </tr>
           }
@@ -114,14 +101,13 @@
     <!-- Paginación -->
     @if (totalPages() > 1) {
       <div class="pagination">
-        <button
-          class="page-btn"
+        <button class="page-btn"
           [disabled]="currentPage() === 1"
           (click)="loadOrders(1)">
           «
         </button>
-        <button
-          class="page-btn"
+
+        <button class="page-btn"
           [disabled]="currentPage() === 1"
           (click)="loadOrders(currentPage() - 1)">
           ‹
@@ -131,14 +117,13 @@
           Página {{ currentPage() }} de {{ totalPages() }}
         </span>
 
-        <button
-          class="page-btn"
+        <button class="page-btn"
           [disabled]="currentPage() === totalPages()"
           (click)="loadOrders(currentPage() + 1)">
           ›
         </button>
-        <button
-          class="page-btn"
+
+        <button class="page-btn"
           [disabled]="currentPage() === totalPages()"
           (click)="loadOrders(totalPages())">
           »
@@ -161,7 +146,7 @@
 
 </div>
 
-<!-- Modal detalle -->
+<!-- MODAL DETALLE -->
 @if (showModal()) {
   <div class="modal-overlay" (click)="closeModal()">
     <div class="modal" (click)="$event.stopPropagation()">
@@ -178,20 +163,30 @@
       @if (!loadingDetail() && selectedOrder(); as order) {
         <div class="modal-body">
 
+          <!-- Información general -->
           <div class="detail-section">
             <h3>Información general</h3>
             <div class="detail-grid">
-              <div><span class="label">Referencia</span><span>{{ order.wompi_reference || '—' }}</span></div>
+              <div>
+                <span class="label">Referencia</span>
+                <span>{{ order.wompi_reference || '—' }}</span>
+              </div>
+
               <div>
                 <span class="label">Estado</span>
                 <span class="status-badge" [ngClass]="getStatusClass(order.status)">
                   {{ getStatusLabel(order.status) }}
                 </span>
               </div>
-              <div><span class="label">Fecha</span><span>{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</span></div>
+
+              <div>
+                <span class="label">Fecha</span>
+                <span>{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
             </div>
           </div>
 
+          <!-- Cliente -->
           <div class="detail-section">
             <h3>Cliente</h3>
             <div class="detail-grid">
@@ -201,6 +196,7 @@
             </div>
           </div>
 
+          <!-- Envío -->
           <div class="detail-section">
             <h3>Envío</h3>
             <div class="detail-grid">
@@ -211,6 +207,7 @@
             </div>
           </div>
 
+          <!-- Productos -->
           <div class="detail-section">
             <h3>Productos</h3>
             <table class="items-table">
@@ -240,28 +237,121 @@
             </table>
           </div>
 
+          <!-- Totales -->
           <div class="detail-section">
             <div class="totals">
-              <div class="totals-row"><span>Subtotal</span><span>{{ (+order.subtotal) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
-              <div class="totals-row"><span>Descuento</span><span>- {{ (+order.discount_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
-              <div class="totals-row"><span>Envío</span><span>{{ (+order.shipping_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
-              <div class="totals-row totals-total"><span>Total</span><span>{{ (+order.total) | currency:'COP':'symbol-narrow':'1.0-0' }}</span></div>
+              <div class="totals-row">
+                <span>Subtotal</span>
+                <span>{{ (+order.subtotal) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+              <div class="totals-row">
+                <span>Descuento</span>
+                <span>- {{ (+order.discount_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+              <div class="totals-row">
+                <span>Envío</span>
+                <span>{{ (+order.shipping_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+              <div class="totals-row totals-total">
+                <span>Total</span>
+                <span>{{ (+order.total) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
             </div>
           </div>
 
-          @if (canCancel(order.status)) {
-            <div class="modal-footer">
-              <button
-                class="btn-cancel"
-                [disabled]="cancellingId() === order.id"
-                (click)="cancelOrder(order.id)">
-                {{ cancellingId() === order.id ? 'Cancelando...' : 'Cancelar pedido' }}
-              </button>
+          <!-- ACCIONES -->
+           @if (statusSuccessMsg()) {
+              <div class="status-success-msg">
+                ✓ {{ statusSuccessMsg() }}
+              </div>
+            }
+          <div class="modal-footer">
+            <div class="modal-actions">
+
+              @for (s of getNextStatuses(order.status); track s.value) {
+                <button
+                  class="btn-action"
+                  [disabled]="updatingId() === order.id"
+                  (click)="requestStatusChange(order.id, s.value, getActionLabel(s.value))">
+                  {{ getActionLabel(s.value) }}
+                </button>
+              }
+
+              @if (canCancel(order.status)) {
+                <button
+                  class="btn-cancel"
+                  [disabled]="cancellingId() === order.id"
+                  (click)="cancelOrder(order.id)">
+                  {{ cancellingId() === order.id ? 'Cancelando...' : 'Cancelar pedido' }}
+                </button>
+              }
+
             </div>
-          }
+          </div>
 
         </div>
       }
+
+    </div>
+  </div>
+}
+
+<!-- MODAL CONFIRMACIÓN -->
+@if (showStatusModal()) {
+  <div class="modal-overlay" (click)="cancelStatusChange()">
+    <div class="modal modal--confirm" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>Confirmar acción</h2>
+        <button class="modal-close" (click)="cancelStatusChange()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="confirm-text">
+          ¿Estás seguro de que deseas realizar la acción
+          <strong>{{ pendingStatus()?.label }}</strong>?
+        </p>
+        <p class="confirm-subtext">
+          Esta acción cambiará el estado del pedido.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cancelStatusChange()">
+            Cancelar
+          </button>
+          <button class="btn-action" (click)="confirmStatusChange()">
+            Confirmar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- MODAL ÉXITO -->
+@if (showSuccessModal()) {
+  <div class="modal-overlay" (click)="closeSuccessModal()">
+    <div class="modal modal--success" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>Operación exitosa</h2>
+        <button class="modal-close" (click)="closeSuccessModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="success-text">
+          {{ successMessage() }}
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-action" (click)="closeSuccessModal()">
+          Cerrar
+        </button>
+      </div>
 
     </div>
   </div>

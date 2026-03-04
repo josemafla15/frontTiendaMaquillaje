@@ -1,0 +1,116 @@
+<section class="reviews">
+  <div class="reviews__header">
+    <h2 class="reviews__title">Reseñas</h2>
+    @if (reviews().length) {
+      <span class="reviews__avg">⭐ {{ averageRating() }} / 5 ({{ reviews().length }})</span>
+    }
+    @if (!showForm()) {
+      <button class="reviews__write-btn" (click)="showForm.set(true)">
+        Escribir reseña
+      </button>
+    }
+  </div>
+
+  @if (showForm()) {
+    <div class="reviews__form">
+
+      @if (!emailVerified()) {
+        <!-- Paso 1: Verificar email -->
+        <p class="reviews__verify-msg">
+          📦 Para escribir una reseña debes haber comprado este producto anteriormente.
+          Ingresa el email con el que realizaste tu compra.
+        </p>
+        <input
+          class="reviews__input"
+          type="email"
+          placeholder="Tu email de compra *"
+          [(ngModel)]="reviewerEmail"
+        />
+        @if (errorMsg()) {
+          <p class="reviews__error">{{ errorMsg() }}</p>
+        }
+        <div class="reviews__form-actions">
+          <button class="reviews__submit" (click)="verifyEmail()" [disabled]="submitting()">
+            {{ submitting() ? 'Verificando...' : 'Continuar' }}
+          </button>
+          <button class="reviews__cancel" (click)="showForm.set(false); resetForm()">Cancelar</button>
+        </div>
+
+      } @else {
+        <!-- Paso 2: Formulario -->
+        <p class="reviews__verified-email">✓ Reseñando como <strong>{{ reviewerEmail }}</strong></p>
+
+        <div class="stars stars--input">
+          @for (star of starsArray(5); track star) {
+            <button
+              class="star"
+              [class.star--active]="star <= (hoverRating || rating)"
+              (click)="setRating(star)"
+              (mouseenter)="setHover(star)"
+              (mouseleave)="clearHover()"
+            >★</button>
+          }
+        </div>
+
+        <input
+          class="reviews__input"
+          type="text"
+          placeholder="Título (opcional)"
+          [(ngModel)]="title"
+        />
+        <textarea
+          class="reviews__textarea"
+          placeholder="Cuéntanos tu experiencia..."
+          rows="4"
+          [(ngModel)]="body"
+        ></textarea>
+
+        @if (errorMsg()) {
+          <p class="reviews__error">{{ errorMsg() }}</p>
+        }
+
+        <div class="reviews__form-actions">
+          <button class="reviews__submit" (click)="submitReview()" [disabled]="submitting()">
+            {{ submitting() ? 'Enviando...' : 'Publicar reseña' }}
+          </button>
+          <button class="reviews__cancel" (click)="showForm.set(false); resetForm()">Cancelar</button>
+        </div>
+      }
+
+    </div>
+  }
+
+  @if (successMsg()) {
+    <p class="reviews__success">{{ successMsg() }}</p>
+  }
+
+  @if (loading()) {
+    <p>Cargando reseñas...</p>
+  } @else if (!reviews().length) {
+    <p class="reviews__empty">Sé el primero en reseñar este producto.</p>
+  } @else {
+    <div class="reviews__list">
+      @for (review of reviews(); track review.id) {
+        <div class="review-card">
+          <div class="review-card__top">
+            <div class="stars">
+              @for (star of starsArray(5); track star) {
+                <span class="star" [class.star--active]="star <= review.rating">★</span>
+              }
+            </div>
+            @if (review.is_verified_purchase) {
+              <span class="review-card__verified">✓ Compra verificada</span>
+            }
+          </div>
+          @if (review.title) {
+            <h4 class="review-card__title">{{ review.title }}</h4>
+          }
+          <p class="review-card__body">{{ review.body }}</p>
+          <span class="review-card__meta">
+            {{ review.reviewer_email }} · {{ review.created_at | date:'mediumDate' }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+</section>

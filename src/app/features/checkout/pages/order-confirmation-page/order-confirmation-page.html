@@ -1,0 +1,128 @@
+<div class="confirmation-page">
+
+  <!-- ── Loading ──────────────────────────────────────────────────────────── -->
+  @if (state() === 'loading') {
+    <div class="state-card loading-card">
+      <div class="spinner-ring"></div>
+      <p class="state-message">Consultando el estado de tu pago...</p>
+    </div>
+  }
+
+  <!-- ── Aprobado ──────────────────────────────────────────────────────────── -->
+  @if (state() === 'approved') {
+    <div class="state-card approved-card">
+      <div class="icon-circle approved">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+
+      <h1 class="state-title">¡Pago exitoso!</h1>
+      <p class="state-subtitle">Tu pedido ha sido confirmado y está en preparación.</p>
+
+      @if (transaction(); as tx) {
+        <div class="order-detail-card">
+          <div class="detail-row">
+            <span class="detail-label">Referencia</span>
+            <span class="detail-value mono">{{ tx.reference }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Estado del pago</span>
+            <span class="badge badge-approved">{{ tx.wompi_status || 'APPROVED' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Total pagado</span>
+            <span class="detail-value">{{ tx.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+          </div>
+        </div>
+      }
+
+      <div class="confirmation-actions">
+        <a routerLink="/catalogo" class="btn-primary">Seguir comprando</a>
+      </div>
+    </div>
+  }
+
+  <!-- ── Pendiente ─────────────────────────────────────────────────────────── -->
+  @if (state() === 'pending') {
+    <div class="state-card pending-card">
+      <div class="icon-circle pending">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+
+      <h1 class="state-title">Pago en proceso</h1>
+      <p class="state-subtitle">
+        Tu transacción está siendo procesada. Recibirás una notificación cuando sea confirmada.
+      </p>
+
+      @if (transaction(); as tx) {
+        <div class="order-detail-card">
+          <div class="detail-row">
+            <span class="detail-label">Referencia</span>
+            <span class="detail-value mono">{{ tx.reference }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Estado</span>
+            <span class="badge badge-pending">PENDIENTE</span>
+          </div>
+        </div>
+      }
+
+      <div class="confirmation-actions">
+        <a routerLink="/catalogo" class="btn-secondary">Ir al catálogo</a>
+      </div>
+    </div>
+  }
+
+  <!-- ── Rechazado ─────────────────────────────────────────────────────────── -->
+  @if (state() === 'declined') {
+    <div class="state-card declined-card">
+      <div class="icon-circle declined">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+
+      <h1 class="state-title">Pago no aprobado</h1>
+      <p class="state-subtitle">
+        Tu transacción no fue procesada. Los ítems reservados se liberarán automáticamente.
+        Puedes intentarlo de nuevo.
+      </p>
+
+      <div class="confirmation-actions">
+        <a routerLink="/carrito" class="btn-primary">Volver al carrito</a>
+        <a routerLink="/catalogo" class="btn-secondary">Ir al catálogo</a>
+      </div>
+    </div>
+  }
+
+  <!-- ── Error ──────────────────────────────────────────────────────────────── -->
+  @if (state() === 'error') {
+    <div class="state-card error-card">
+      <div class="icon-circle error">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+
+      <h1 class="state-title">Algo salió mal</h1>
+      <p class="state-subtitle">
+        No pudimos consultar el estado de tu pedido. Si completaste el pago, revisa tu correo o
+        contacta a nuestro soporte con la referencia
+        <strong class="mono">{{ reference() }}</strong>.
+      </p>
+
+      <div class="confirmation-actions">
+        <a routerLink="/carrito" class="btn-secondary">Volver al carrito</a>
+      </div>
+    </div>
+  }
+
+</div>

@@ -2,16 +2,19 @@
 
   <!-- Sidebar -->
   <aside class="sidebar">
-    <!-- igual que antes, sin cambios -->
+
+    <!-- Brand -->
     <div class="sidebar__brand">
       <span class="sidebar__logo">MAQUILLAJE</span>
       <span class="sidebar__tag">Admin</span>
     </div>
 
+    <!-- Navigation -->
     <nav class="sidebar__nav">
+
       <a routerLink="/admin/dashboard"
-        routerLinkActive="sidebar__link--active"
-        class="sidebar__link">
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="3" y="3" width="7" height="7" rx="1"/>
           <rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -20,9 +23,10 @@
         </svg>
         Dashboard
       </a>
+
       <a routerLink="/admin/pedidos"
-        routerLinkActive="sidebar__link--active"
-        class="sidebar__link">
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
           <rect x="9" y="3" width="6" height="4" rx="1"/>
@@ -30,18 +34,20 @@
         </svg>
         Pedidos
       </a>
+
       <a routerLink="/admin/inventario"
-        routerLinkActive="sidebar__link--active"
-        class="sidebar__link">
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/>
           <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
         </svg>
         Inventario
       </a>
+
       <a routerLink="/admin/cupones"
-        routerLinkActive="sidebar__link--active"
-        class="sidebar__link">
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M7 7h.01M17 17h.01"/>
           <path d="M3 7a4 4 0 014-4h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7z"/>
@@ -49,26 +55,42 @@
         </svg>
         Cupones
       </a>
+
       <a routerLink="/admin/catalogo/marcas"
-        routerLinkActive="sidebar__link--active"
-        class="sidebar__link">
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="12" cy="12" r="10"/>
           <path d="M8 12h8M12 8v8"/>
         </svg>
         Marcas
       </a>
+
       <a routerLink="/admin/catalogo/productos"
-        routerLinkActive="sidebar__link--active"
-        class="sidebar__link">
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/>
           <path d="M12 7V5a2 2 0 00-2-2H8a2 2 0 00-2 2v2"/>
         </svg>
         Productos
       </a>
+
+      <!-- ✅ NUEVO LINK CORRECTAMENTE UBICADO -->
+      <a routerLink="/admin/reembolsos"
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 12h18"/>
+          <path d="M3 6h18"/>
+          <path d="M3 18h18"/>
+        </svg>
+        Reembolsos
+      </a>
+
     </nav>
 
+    <!-- Footer -->
     <div class="sidebar__footer">
       <p class="sidebar__user">{{ email() }}</p>
       <button class="sidebar__logout" (click)="logout()">
@@ -79,19 +101,28 @@
         Cerrar sesión
       </button>
     </div>
+
   </aside>
 
-  <!-- Zona derecha: topbar + contenido -->
+  <!-- Main Area -->
   <div class="admin-body">
 
-    <!-- Topbar simplificado -->
     <header class="admin-topbar">
-      <div class="admin-topbar__page-title">{{ pageTitle() }}</div>
+      <div class="admin-topbar__page-title">
+        {{ pageTitle() }}
+      </div>
+
       <div class="admin-topbar__right">
         <span class="admin-topbar__user-badge">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-               viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg"
+               width="14"
+               height="14"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
           </svg>
@@ -100,9 +131,8 @@
       </div>
     </header>
 
-    <!-- Contenido de la ruta hija -->
     <main class="admin-content">
-      <router-outlet />
+      <router-outlet></router-outlet>
     </main>
 
   </div>

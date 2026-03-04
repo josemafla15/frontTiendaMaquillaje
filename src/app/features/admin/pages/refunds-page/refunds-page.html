@@ -1,0 +1,151 @@
+<div class="refunds">
+  <div class="refunds__header">
+    <h1 class="refunds__title">Reembolsos</h1>
+    <button class="btn btn--create" (click)="openCreateModal()">+ Nuevo reembolso</button>
+  </div>
+
+  @if (actionMsg()) {
+    <p class="refunds__msg">{{ actionMsg() }}</p>
+  }
+
+  @if (loading()) {
+    <p>Cargando...</p>
+  } @else if (!refunds().length) {
+    <p class="refunds__empty">No hay reembolsos.</p>
+  } @else {
+    <table class="refunds__table">
+      <thead>
+        <tr>
+          <th>Orden</th><th>Monto</th><th>Motivo</th><th>Estado</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of refunds(); track r.id) {
+          <tr>
+            <td>#{{ r.order }}</td>
+            <td>{{ +r.amount | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+            <td>{{ r.reason }}</td>
+            <td>
+              <span class="badge badge--{{ r.status.toLowerCase() }}">
+                {{ statusLabel(r.status) }}
+              </span>
+            </td>
+            <td>
+              @if (r.status === 'PENDING') {
+                <button class="btn btn--approve" (click)="approve(r.id)">Aprobar</button>
+                <button class="btn btn--reject" (click)="reject(r.id)">Rechazar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+<!-- Modal crear reembolso -->
+@if (showCreateModal()) {
+  <div class="modal-overlay" (click)="showCreateModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>Nuevo reembolso</h2>
+        <button class="modal-close" (click)="showCreateModal.set(false)">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        @if (!selectedOrder()) {
+          <!-- Paso 1: Seleccionar orden -->
+          <p class="modal-step-label">Selecciona la orden a reembolsar</p>
+          @if (loadingOrders()) {
+            <p>Cargando órdenes...</p>
+          } @else if (!deliveredOrders().length) {
+            <p class="refunds__empty">No hay órdenes entregadas disponibles.</p>
+          } @else {
+            <div class="orders-list">
+              @for (order of deliveredOrders(); track order.id) {
+                <div class="order-card" (click)="selectOrder(order)">
+                  <span class="order-card__ref">{{ order.wompi_reference }}</span>
+                  <span class="order-card__client">{{ order.guest_name || order.guest_email }}</span>
+                  <span class="order-card__total">{{ +order.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+              }
+            </div>
+          }
+
+        } @else {
+          <!-- Paso 2: Seleccionar items y motivo -->
+          <p class="modal-step-label">
+            Orden: <strong>{{ selectedOrder()!.wompi_reference }}</strong>
+            <button class="btn-link" (click)="selectedOrder.set(null)">Cambiar</button>
+          </p>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Cant. a reembolsar</th>
+                <th>Motivo item</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (si of selectedItems; track si.item.id) {
+                <tr>
+                  <td>
+                    <p>{{ si.item.product_name }}</p>
+                    <p class="td-sub">{{ si.item.variant_name }}</p>
+                  </td>
+                  <td>{{ +si.item.unit_price | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                  <td>
+                    <input
+                      type="number"
+                      class="qty-input"
+                      min="0"
+                      [max]="si.item.quantity"
+                      [(ngModel)]="si.quantity"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="reason-input"
+                      placeholder="Motivo..."
+                      [(ngModel)]="si.reason"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="refund-total">
+            Total a reembolsar: <strong>{{ refundTotal() | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+          </div>
+
+          <textarea
+            class="reason-textarea"
+            placeholder="Motivo general del reembolso *"
+            rows="3"
+            [(ngModel)]="refundReason"
+          ></textarea>
+
+          @if (createError()) {
+            <p class="refunds__error">{{ createError() }}</p>
+          }
+        }
+      </div>
+
+      @if (selectedOrder()) {
+        <div class="modal-footer">
+          <button class="btn btn--secondary" (click)="showCreateModal.set(false)">Cancelar</button>
+          <button class="btn btn--create" (click)="submitRefund()" [disabled]="creating()">
+            {{ creating() ? 'Creando...' : 'Crear reembolso' }}
+          </button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

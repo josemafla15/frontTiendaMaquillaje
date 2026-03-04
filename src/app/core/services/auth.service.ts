@@ -1,8 +1,9 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environments';
 
 export interface AuthTokens {
   access: string;
@@ -21,25 +22,28 @@ export interface JwtPayload {
 })
 export class AuthService {
 
-  private readonly ACCESS_KEY = 'access_token';
+  private readonly ACCESS_KEY  = 'access_token';
   private readonly REFRESH_KEY = 'refresh_token';
-  private readonly API = 'http://127.0.0.1:8000/api';
+  private readonly API         = environment.apiUrl;
 
   private _isLoggedIn = signal<boolean>(this.hasValidToken());
-  private _isStaff = signal<boolean>(this.getPayload()?.is_staff ?? false);
-  private _email = signal<string>(this.getPayload()?.email ?? '');
+  private _isStaff    = signal<boolean>(this.getPayload()?.is_staff ?? false);
+  private _email      = signal<string>(this.getPayload()?.email ?? '');
 
   isLoggedIn = this._isLoggedIn.asReadonly();
-  isStaff = this._isStaff.asReadonly();
-  email = this._email.asReadonly();
+  isStaff    = this._isStaff.asReadonly();
+  email      = this._email.asReadonly();
+
+  // Alias para checkout-page (comprueba si el usuario está autenticado)
+  isAuthenticated = this.isLoggedIn;
 
   constructor(private http: HttpClient, private router: Router) {}
 
   login(username: string, password: string): Observable<AuthTokens> {
-  return this.http.post<AuthTokens>(`${this.API}/auth/token/`, { username, password }).pipe(
-    tap(tokens => this.saveTokens(tokens))
-  );
-}
+    return this.http.post<AuthTokens>(`${this.API}/auth/token/`, { username, password }).pipe(
+      tap(tokens => this.saveTokens(tokens))
+    );
+  }
 
   logout(): void {
     localStorage.removeItem(this.ACCESS_KEY);
@@ -78,7 +82,7 @@ export class AuthService {
 
   private decodeToken(token: string): JwtPayload | null {
     try {
-      const base64 = token.split('.')[1];
+      const base64  = token.split('.')[1];
       const decoded = atob(base64.replace(/-/g, '+').replace(/_/g, '/'));
       return JSON.parse(decoded);
     } catch {

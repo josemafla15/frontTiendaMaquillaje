@@ -1,0 +1,40 @@
+.refunds {
+  padding: 2rem;
+
+  &__title { font-size: 1.6rem; margin-bottom: 1.5rem; }
+  &__msg { color: #2e7d32; margin-bottom: 1rem; }
+  &__empty { color: #999; }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      font-size: 0.9rem;
+    }
+    th { background: #fafafa; font-weight: 600; }
+  }
+}
+
+.badge {
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  &--pending  { background: #fff3e0; color: #e65100; }
+  &--approved { background: #e8f5e9; color: #2e7d32; }
+  &--rejected { background: #fce4ec; color: #c62828; }
+}
+
+.btn {
+  padding: 0.35rem 0.8rem;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  margin-right: 0.4rem;
+  &--approve { background: #2e7d32; color: #fff; }
+  &--reject  { background: #c62828; color: #fff; }
+}

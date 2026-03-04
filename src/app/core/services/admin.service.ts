@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+import { environment } from '../../../environments/environments';
 export interface Order {
   id: string;
   status: string;
@@ -150,12 +150,10 @@ export interface ProductFilters {
   page?: number;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AdminService {
 
-  private readonly API = 'http://127.0.0.1:8000/api';
+  private readonly API = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
@@ -164,14 +162,13 @@ export class AdminService {
     let params = new HttpParams();
     if (filters.status) params = params.set('status', filters.status);
     if (filters.search) params = params.set('search', filters.search);
-    if (filters.page) params = params.set('page', filters.page.toString());
+    if (filters.page)   params = params.set('page', filters.page.toString());
     return this.http.get<PaginatedResponse<Order>>(`${this.API}/orders/`, { params });
   }
 
   updateOrderStatus(orderId: string, status: string): Observable<{ id: string; status: string }> {
     return this.http.patch<{ id: string; status: string }>(
-      `${this.API}/orders/${orderId}/status/`,
-      { status }
+      `${this.API}/orders/${orderId}/status/`, { status }
     );
   }
 
@@ -181,8 +178,7 @@ export class AdminService {
 
   cancelOrder(orderId: string): Observable<{ id: string; status: string }> {
     return this.http.post<{ id: string; status: string }>(
-      `${this.API}/orders/${orderId}/cancel/`,
-      {}
+      `${this.API}/orders/${orderId}/cancel/`, {}
     );
   }
 
@@ -240,10 +236,10 @@ export class AdminService {
   // ---- Productos ----
   getProducts(filters: ProductFilters = {}): Observable<PaginatedResponse<ProductList>> {
     let params = new HttpParams();
-    if (filters.search) params = params.set('search', filters.search);
-    if (filters.brand) params = params.set('brand', filters.brand);
-    if (filters.is_active !== undefined) params = params.set('is_active', filters.is_active.toString());
-    if (filters.page) params = params.set('page', filters.page.toString());
+    if (filters.search)                    params = params.set('search', filters.search);
+    if (filters.brand)                     params = params.set('brand', filters.brand);
+    if (filters.is_active !== undefined)   params = params.set('is_active', filters.is_active.toString());
+    if (filters.page)                      params = params.set('page', filters.page.toString());
     return this.http.get<PaginatedResponse<ProductList>>(`${this.API}/catalog/products/`, { params });
   }
 
@@ -266,8 +262,7 @@ export class AdminService {
   // ---- Variantes ----
   addVariant(productSlug: string, data: FormData): Observable<VariantRead> {
     return this.http.post<VariantRead>(
-      `${this.API}/catalog/products/${productSlug}/add-variant/`,
-      data
+      `${this.API}/catalog/products/${productSlug}/add-variant/`, data
     );
   }
 
@@ -275,15 +270,22 @@ export class AdminService {
     return this.http.patch<VariantRead>(`${this.API}/catalog/variants/${variantId}/`, data);
   }
 
+  updateVariantForm(variantId: string, data: FormData): Observable<VariantRead> {
+    return this.http.patch<VariantRead>(`${this.API}/catalog/variants/${variantId}/`, data);
+  }
+
   deleteVariant(variantId: string): Observable<void> {
     return this.http.delete<void>(`${this.API}/catalog/variants/${variantId}/`);
   }
 
-  // ---- Categorías (solo lectura para selects) ----
+  // ---- Categorías ----
   getCategories(): Observable<PaginatedResponse<Category>> {
     return this.http.get<PaginatedResponse<Category>>(`${this.API}/catalog/categories/`);
   }
-  updateVariantForm(variantId: string, data: FormData): Observable<VariantRead> {
-  return this.http.patch<VariantRead>(`${this.API}/catalog/variants/${variantId}/`, data);
-}
+
+  // ----- Reembolsos ----
+  getDeliveredOrders(): Observable<PaginatedResponse<Order>> {
+    let params = new HttpParams().set('status', 'DELIVERED');
+    return this.http.get<PaginatedResponse<Order>>(`${this.API}/orders/`, { params });
+  }
 }
