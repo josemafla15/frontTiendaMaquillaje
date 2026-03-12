@@ -1,0 +1,188 @@
+.revenue-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;  // ← agrega esto
+  width: 100%;
+}
+
+// ---- Filtros ----
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 16px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9e7a88;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.filter-select,
+.filter-input {
+  border: 1.5px solid #f0e4e8;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  font-size: 0.88rem;
+  background: #fff;
+  color: #2a1a1f;
+  outline: none;
+  min-width: 150px;
+
+  &:focus { border-color: #c0497a; }
+}
+
+.btn-clear {
+  padding: 0.6rem 1rem;
+  background: none;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: #9e7a88;
+  cursor: pointer;
+  align-self: flex-end;
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover { border-color: #c0497a; color: #c0497a; }
+}
+
+// ---- Período activo ----
+.period-label {
+  font-size: 12px;
+  color: #9e7a88;
+  margin: 0;
+  padding: 0 0.25rem;
+}
+
+// ---- Cards ----
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 1.25rem 1.5rem;
+  background: #fff;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 16px;
+
+  &__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #9e7a88;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__number {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #2a1a1f;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+}
+
+.metric-trend {
+  font-size: 12px;
+  font-weight: 600;
+
+  &.trend--up   { color: #0a6e3f; }
+  &.trend--down { color: #c0192e; }
+}
+
+.metric-prev {
+  font-size: 11px;
+  color: #d4bec6;
+}
+
+// ---- Gráficas ----
+.chart-card {
+  background: #fff;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  overflow: hidden;  // ← agrega esto
+  min-width: 0;      // ← crítico en grid/flex
+
+  &--full {
+    width: 100%;
+    min-width: 0;    // ← evita que el flex item se expanda
+  }
+}
+
+.chart-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #9e7a88;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 1rem;
+}
+
+.chart-box {
+  position: relative;
+  canvas { width: 100% !important; }
+}
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ---- Estados ----
+.loading {
+  text-align: center;
+  padding: 3rem;
+  color: #9e7a88;
+  font-size: 0.9rem;
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem;
+  color: #9e7a88;
+  font-size: 0.9rem;
+}
+
+.chart-card--full {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+
+  .chart-box {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    canvas {
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+  }
+}

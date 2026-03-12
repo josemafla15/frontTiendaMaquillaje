@@ -38,3 +38,172 @@
   &--approve { background: #2e7d32; color: #fff; }
   &--reject  { background: #c62828; color: #fff; }
 }
+
+.refunds__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.refunds__error { color: #c00; font-size: 0.85rem; margin-top: 0.5rem; }
+
+.btn {
+  &--create   { background: #c0497a; color: #fff; border-radius: 8px; padding: 0.5rem 1.2rem; }
+  &--secondary { background: transparent; border: 1.5px solid #ddd; color: #555; border-radius: 8px; padding: 0.5rem 1rem; cursor: pointer; }
+}
+
+// Modal
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 680px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid #f0e4e8;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+
+  h2 { margin: 0; font-size: 1.1rem; color: #2a1a1f; }
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: #888;
+  &:hover { color: #2a1a1f; }
+}
+
+.modal-body { padding: 1.5rem; }
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #f0e4e8;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.modal-step-label {
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 1rem;
+
+  strong { color: #2a1a1f; }
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #c0497a;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-left: 0.5rem;
+  text-decoration: underline;
+}
+
+// Lista de órdenes
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.order-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+
+  &:hover { border-color: #c0497a; background: #fdf5f7; }
+
+  &__ref  { font-weight: 600; font-size: 0.85rem; color: #c0497a; }
+  &__client { font-size: 0.85rem; color: #555; }
+  &__total { font-weight: 700; font-size: 0.9rem; color: #2a1a1f; }
+}
+
+// Tabla de items
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+
+  th, td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid #f0e4e8;
+    text-align: left;
+  }
+  th { color: #888; font-weight: 500; font-size: 0.78rem; }
+}
+
+.td-sub { font-size: 0.78rem; color: #999; margin: 0; }
+
+.qty-input {
+  width: 60px;
+  padding: 0.3rem 0.5rem;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  text-align: center;
+  &:focus { outline: none; border-color: #c0497a; }
+}
+
+.reason-input {
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  &:focus { outline: none; border-color: #c0497a; }
+}
+
+.refund-total {
+  text-align: right;
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 1rem;
+
+  strong { color: #c0497a; font-size: 1.1rem; }
+}
+
+.reason-textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+  &:focus { outline: none; border-color: #c0497a; }
+}

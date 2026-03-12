@@ -40,14 +40,15 @@ export class OrdersPageComponent implements OnInit {
   showSuccessModal = signal(false);
   successMessage = signal('');
 
-
   statusSuccessMsg = signal('');
 
   currentPage = signal(1);
   totalPages = signal(1);
-  pageSize = 10;
+  pageSize = 24; // ← corregido
 
-
+  // ← NUEVO: reflejan lo que Django devuelve
+  hasNext = signal(false);
+  hasPrev = signal(false);
 
   // Modal detalle
   selectedOrder = signal<Order | null>(null);
@@ -80,6 +81,8 @@ export class OrdersPageComponent implements OnInit {
         this.orders.set(res.results);
         this.totalOrders.set(res.count);
         this.totalPages.set(Math.ceil(res.count / this.pageSize));
+        this.hasNext.set(res.next !== null);     // ← NUEVO
+        this.hasPrev.set(res.previous !== null); // ← NUEVO
         this.loading.set(false);
       },
       error: () => {
@@ -137,28 +140,22 @@ export class OrdersPageComponent implements OnInit {
   }
 
   updateStatus(orderId: string, status: string): void {
-  this.updatingId.set(orderId);
+    this.updatingId.set(orderId);
 
-  this.adminService.updateOrderStatus(orderId, status).subscribe({
-    next: (updated) => {
-      this.orders.update(orders =>
-        orders.map(o => o.id === orderId ? { ...o, status: updated.status } : o)
-      );
-
-      if (this.selectedOrder()?.id === orderId) {
-        this.selectedOrder.update(o => o ? { ...o, status: updated.status } : o);
-      }
-
-      this.statusSuccessMsg.set(
-        `Estado actualizado correctamente.`
-      );
-
-      this.updatingId.set(null);
-    },
-    error: () => this.updatingId.set(null)
-  });
-}
-
+    this.adminService.updateOrderStatus(orderId, status).subscribe({
+      next: (updated) => {
+        this.orders.update(orders =>
+          orders.map(o => o.id === orderId ? { ...o, status: updated.status } : o)
+        );
+        if (this.selectedOrder()?.id === orderId) {
+          this.selectedOrder.update(o => o ? { ...o, status: updated.status } : o);
+        }
+        this.statusSuccessMsg.set('Estado actualizado correctamente.');
+        this.updatingId.set(null);
+      },
+      error: () => this.updatingId.set(null)
+    });
+  }
 
   getStatusLabel(value: string): string {
     return this.statuses.find(s => s.value === value)?.label ?? value;
@@ -220,38 +217,23 @@ export class OrdersPageComponent implements OnInit {
 
     this.adminService.updateOrderStatus(pending.orderId, pending.status).subscribe({
       next: (updated) => {
-
         this.orders.update(orders =>
-          orders.map(o =>
-            o.id === pending.orderId ? { ...o, status: updated.status } : o
-          )
+          orders.map(o => o.id === pending.orderId ? { ...o, status: updated.status } : o)
         );
-
         if (this.selectedOrder()?.id === pending.orderId) {
-          this.selectedOrder.update(o =>
-            o ? { ...o, status: updated.status } : o
-          );
+          this.selectedOrder.update(o => o ? { ...o, status: updated.status } : o);
         }
-
-        // 🔥 Cerrar modal confirmación
         this.showStatusModal.set(false);
         this.pendingStatus.set(null);
-
-        // 🔥 Abrir modal éxito
         this.successMessage.set(
           `El estado fue cambiado a "${this.getStatusLabel(updated.status)}" correctamente.`
         );
         this.showSuccessModal.set(true);
-
         this.updatingId.set(null);
       },
-      error: () => {
-        this.updatingId.set(null);
-      }
+      error: () => this.updatingId.set(null)
     });
   }
-
-
 
   cancelStatusChange(): void {
     this.showStatusModal.set(false);
@@ -267,5 +249,14 @@ export class OrdersPageComponent implements OnInit {
     this.successMessage.set('');
   }
 
+  getIva(order: Order): number {
+    const neto = +order.subtotal - +order.discount_amount;
+    return neto - (neto / 1.19);
+  }
 
+  getTotalRefunded(order: Order): number {
+    return (order.refunds ?? [])
+      .filter(r => r.status === 'APPROVED')
+      .reduce((sum, r) => sum + +r.amount, 0);
+  }
 }

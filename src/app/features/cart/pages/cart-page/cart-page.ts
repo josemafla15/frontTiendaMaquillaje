@@ -21,9 +21,12 @@ export class CartPageComponent {
 
   subtotal = this.cartService.subtotal;
 
-  iva = computed(() => this.subtotal() * this.IVA_RATE);
+  iva = computed(() => {
+    const neto = this.subtotal();
+    return neto - (neto / 1.19);  // IVA extraído, no sumado
+  });
 
-  total = computed(() => this.subtotal() + this.iva());
+  total = computed(() => this.subtotal());  // sin sumar IVA
 
   isEmpty = computed(() => this.items().length === 0);
 

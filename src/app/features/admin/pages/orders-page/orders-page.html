@@ -102,29 +102,29 @@
     @if (totalPages() > 1) {
       <div class="pagination">
         <button class="page-btn"
-          [disabled]="currentPage() === 1"
+          [disabled]="!hasPrev()"
           (click)="loadOrders(1)">
           «
         </button>
-
+      
         <button class="page-btn"
-          [disabled]="currentPage() === 1"
+          [disabled]="!hasPrev()"
           (click)="loadOrders(currentPage() - 1)">
           ‹
         </button>
-
+      
         <span class="page-info">
           Página {{ currentPage() }} de {{ totalPages() }}
         </span>
-
+      
         <button class="page-btn"
-          [disabled]="currentPage() === totalPages()"
+          [disabled]="!hasNext()"
           (click)="loadOrders(currentPage() + 1)">
           ›
         </button>
-
+      
         <button class="page-btn"
-          [disabled]="currentPage() === totalPages()"
+          [disabled]="!hasNext()"
           (click)="loadOrders(totalPages())">
           »
         </button>
@@ -222,10 +222,18 @@
               </thead>
               <tbody>
                 @for (item of order.items; track item.id) {
-                  <tr>
+                  <tr [class.item--refunded]="item.refunded_quantity >= item.quantity">
                     <td>
                       <p>{{ item.product_name }}</p>
                       <p class="td-email">{{ item.variant_name }}</p>
+                      @if (item.refunded_quantity > 0 && item.refunded_quantity < item.quantity) {
+                        <span class="badge--partial-refund">
+                          {{ item.refunded_quantity }} devuelto(s)
+                        </span>
+                      }
+                      @if (item.refunded_quantity >= item.quantity) {
+                        <span class="badge--refunded">Devuelto</span>
+                      }
                     </td>
                     <td>{{ item.sku }}</td>
                     <td>{{ item.quantity }}</td>
@@ -244,18 +252,36 @@
                 <span>Subtotal</span>
                 <span>{{ (+order.subtotal) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
               </div>
-              <div class="totals-row">
-                <span>Descuento</span>
-                <span>- {{ (+order.discount_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              @if (+order.discount_amount > 0) {
+                <div class="totals-row">
+                  <span>Descuento</span>
+                  <span>- {{ (+order.discount_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+              }
+              <div class="totals-row totals-iva">
+                <span>IVA incluido (19%)</span>
+                <span>{{ getIva(order) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
               </div>
               <div class="totals-row">
                 <span>Envío</span>
                 <span>{{ (+order.shipping_amount) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
               </div>
               <div class="totals-row totals-total">
-                <span>Total</span>
+                <span>Total pagado</span>
                 <span>{{ (+order.total) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
               </div>
+            
+              <!-- Reembolsos aprobados -->
+              @if (order.refunds && getTotalRefunded(order) > 0) {
+                <div class="totals-row totals-refunded">
+                  <span>Reembolsado</span>
+                  <span>- {{ getTotalRefunded(order) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+                <div class="totals-row totals-net">
+                  <span>Total neto</span>
+                  <span>{{ (+order.total - getTotalRefunded(order)) | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+              }
             </div>
           </div>
 

@@ -115,6 +115,11 @@ export const routes: Routes = [
         path: 'reembolsos',
         loadComponent: () =>
           import('./features/admin/pages/refunds-page/refunds-page').then(m => m.RefundsPageComponent)
+      },
+      {
+        path: 'ingresos',
+        loadComponent: () =>
+          import('./features/admin/pages/revenue-page/revenue-page').then(m=> m.RevenuePageComponent)
       }
     ]
   },

@@ -129,6 +129,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-width: 0;        // ← agrega esto
   background: #f7f3f5;
 }
 
@@ -176,6 +177,8 @@
   flex: 1;
   padding: 2.5rem;
   overflow-y: auto;
+  overflow-x: hidden;  // ← agrega esto
+  min-width: 0;        // ← agrega esto
 }
 
 // ---- Responsive ----

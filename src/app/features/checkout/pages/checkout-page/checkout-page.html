@@ -214,7 +214,7 @@
 
           <!-- IVA 19% -->
           <div class="total-row iva">
-            <span>IVA (19%)</span>
+            <span>IVA incluido</span>
             <span>{{ ivaPreview() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
           </div>
 
@@ -245,7 +245,7 @@
             <span>{{ total() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
           </div>
 
-          <p class="iva-note">* Precios incluyen IVA del 19%</p>
+          <p class="iva-note">* Precios incluyen IVA</p>
         </div>
 
         @if (submitError()) {

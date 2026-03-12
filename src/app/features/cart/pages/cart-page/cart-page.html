@@ -130,11 +130,11 @@
 
       <div class="summary-rows">
         <div class="summary-row">
-          <span>Subtotal (sin IVA)</span>
+          <span>Subtotal</span>
           <span>{{ subtotal() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
         </div>
-        <div class="summary-row">
-          <span>IVA (19%)</span>
+        <div class="summary-row summary-row--iva">
+          <span>IVA incluido</span>
           <span>{{ iva() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
         </div>
         <div class="summary-row summary-row--shipping">
@@ -142,7 +142,7 @@
           <span class="shipping-note">Calculado en checkout</span>
         </div>
       </div>
-
+      
       <div class="summary-divider"></div>
 
       <div class="summary-total">

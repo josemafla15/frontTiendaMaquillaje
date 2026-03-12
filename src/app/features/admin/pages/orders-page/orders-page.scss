@@ -539,3 +539,47 @@
   color: #1f3a2d;
   margin: 0;
 }
+
+.item--refunded {
+  td { color: #e53935; text-decoration: line-through; opacity: 0.7; }
+}
+
+.badge--refunded {
+  display: inline-block;
+  background: #ffebee;
+  color: #e53935;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.badge--partial-refund {
+  display: inline-block;
+  background: #fff3e0;
+  color: #e65100;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.totals-iva {
+  color: #888;
+  font-size: 13px;
+}
+
+.totals-refunded {
+  color: #e53935;
+  font-weight: 500;
+}
+
+.totals-net {
+  font-weight: 700;
+  font-size: 15px;
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+  margin-top: 4px;
+}

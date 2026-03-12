@@ -1,0 +1,166 @@
+<div class="revenue-page">
+
+  <!-- FILTROS -->
+  <div class="filters-bar">
+
+    <div class="filter-group">
+      <label class="filter-label">Período</label>
+      <select class="filter-select" [(ngModel)]="preset" (change)="load()">
+        @for (p of presets; track p.value) {
+          <option [value]="p.value">{{ p.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (isCustom) {
+      <div class="filter-group">
+        <label class="filter-label">Desde</label>
+        <input type="date" class="filter-input" [(ngModel)]="dateFrom" (change)="load()" />
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Hasta</label>
+        <input type="date" class="filter-input" [(ngModel)]="dateTo" (change)="load()" />
+      </div>
+    }
+
+    <div class="filter-group">
+      <label class="filter-label">Departamento</label>
+      <select class="filter-select" [(ngModel)]="department" (change)="load()">
+        <option value="">Todos</option>
+        @for (d of departments; track d) {
+          <option [value]="d">{{ d }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Marca</label>
+      <select class="filter-select" [(ngModel)]="brand" (change)="load()">
+        <option value="">Todas</option>
+        @for (b of brands(); track b.slug) {
+          <option [value]="b.slug">{{ b.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Categoría</label>
+      <select class="filter-select" [(ngModel)]="category" (change)="load()">
+        <option value="">Todas</option>
+        @for (c of categories(); track c.slug) {
+          <option [value]="c.slug">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+
+    <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
+
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Cargando analytics...</div>
+  }
+
+  @if (!loading() && data(); as d) {
+
+    <!-- PERÍODO ACTIVO -->
+    <p class="period-label">
+      Mostrando {{ d.period.start }} → {{ d.period.end }}
+    </p>
+
+    <!-- CARDS -->
+    <div class="metrics-grid">
+
+      <div class="metric-card">
+        <span class="metric-card__label">Ingresos totales</span>
+        <span class="metric-card__number">{{ formatCOP(d.summary.revenue) }}</span>
+        <span class="metric-trend" [class]="pctClass(d.summary.pct_revenue)">
+          {{ pctIcon(d.summary.pct_revenue) }}
+          {{ d.summary.pct_revenue | number:'1.0-1' }}% vs periodo anterior
+        </span>
+        <span class="metric-prev">Anterior: {{ formatCOP(d.summary.prev_revenue) }}</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-card__label">Total pedidos</span>
+        <span class="metric-card__number">{{ d.summary.orders }}</span>
+        <span class="metric-trend" [class]="pctClass(d.summary.pct_orders)">
+          {{ pctIcon(d.summary.pct_orders) }}
+          {{ d.summary.pct_orders | number:'1.0-1' }}% vs periodo anterior
+        </span>
+        <span class="metric-prev">Anterior: {{ d.summary.prev_orders }}</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-card__label">Ticket promedio</span>
+        <span class="metric-card__number">{{ formatCOP(d.summary.avg_ticket) }}</span>
+        <span class="metric-trend" [class]="pctClass(d.summary.pct_ticket)">
+          {{ pctIcon(d.summary.pct_ticket) }}
+          {{ d.summary.pct_ticket | number:'1.0-1' }}% vs periodo anterior
+        </span>
+        <span class="metric-prev">Anterior: {{ formatCOP(d.summary.prev_ticket) }}</span>
+      </div>
+
+    </div>
+
+    <!-- GRÁFICAS FILA 1: línea ancho completo -->
+    <div class="chart-card chart-card--full">
+      <h3 class="chart-title">Ingresos en el tiempo</h3>
+      <div class="chart-box" style="height:260px; width:100%;">
+        <canvas #lineChart width="100%"></canvas>
+      </div>
+    </div>
+
+    <!-- GRÁFICAS FILA 2: barras -->
+    <div class="charts-row">
+
+      <div class="chart-card">
+        <h3 class="chart-title">Top 10 productos — unidades vendidas</h3>
+        <div class="chart-box" style="height:240px">
+          <canvas #barUnits></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">Top 10 productos — ingresos</h3>
+        <div class="chart-box" style="height:240px">
+          <canvas #barRevenue></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- GRÁFICAS FILA 3: pie + pie -->
+    <div class="charts-row">
+
+      <div class="chart-card">
+        <h3 class="chart-title">Ventas por categoría</h3>
+        <div class="chart-box" style="height:240px">
+          <canvas #pieCategory></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">Ventas por marca</h3>
+        <div class="chart-box" style="height:240px">
+          <canvas #pieBrand></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- GRÁFICA FILA 4: departamentos ancho completo -->
+    <div class="chart-card chart-card--full">
+      <h3 class="chart-title">Ingresos por departamento</h3>
+      <div class="chart-box" style="height:220px; width:100%;">
+        <canvas #barDept width="100%"></canvas>
+      </div>
+    </div>
+
+  }
+
+  @if (!loading() && !data()) {
+    <div class="empty"><p>No hay datos para el período seleccionado.</p></div>
+  }
+
+</div>

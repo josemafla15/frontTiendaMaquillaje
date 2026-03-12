@@ -76,6 +76,7 @@ export interface RefundItem {
 export interface Refund {
   id: string;
   order: string;
+  order_reference: string;  // ← agrega
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   reason: string;
   amount: string;

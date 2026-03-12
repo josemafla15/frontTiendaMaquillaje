@@ -60,9 +60,10 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
 
   // ── Totales calculados localmente (preview antes del backend) ────────────────
   // IVA se calcula sobre subtotal - descuento
-  ivaPreview = computed(() =>
-    (this.subtotal() - this.discountAmount()) * 0.19
-  );
+  ivaPreview = computed(() => {
+    const neto = this.subtotal() - this.discountAmount();
+    return neto - (neto / 1.19);  // IVA extraído
+  });
 
   shippingCost = computed(() => {
     const r = this.shippingResult();
@@ -71,7 +72,8 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
 
   // Total preview: subtotal - descuento + IVA + envío
   total = computed(() =>
-    (this.subtotal() - this.discountAmount()) + this.ivaPreview() + this.shippingCost()
+    (this.subtotal() - this.discountAmount()) + this.shippingCost()
+    // sin sumar ivaPreview
   );
 
   // ── Form ─────────────────────────────────────────────────────────────────────

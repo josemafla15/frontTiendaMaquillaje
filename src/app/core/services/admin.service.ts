@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environments';
+
 export interface Order {
   id: string;
   status: string;
@@ -20,6 +21,13 @@ export interface Order {
   shipping_name: string;
   shipping_address: string;
   wompi_transaction_id: string;
+  refunds?: {
+    id: string;
+    status: string;
+    amount: string;
+    reason: string;
+    processed_at: string | null;
+  }[];
 }
 
 export interface OrderItem {
@@ -30,6 +38,7 @@ export interface OrderItem {
   unit_price: string;
   quantity: number;
   subtotal: string;
+  refunded_quantity: number;
 }
 
 export interface StockAlert {
@@ -137,6 +146,12 @@ export interface PaginatedResponse<T> {
   results: T[];
 }
 
+// ← NUEVO
+export interface OrderStats {
+  total: number;
+  by_status: Record<string, number>;
+}
+
 export interface OrderFilters {
   status?: string;
   search?: string;
@@ -149,6 +164,60 @@ export interface ProductFilters {
   is_active?: boolean;
   page?: number;
 }
+
+export interface RevenueStats {
+  summary: {
+    today: number;
+    prev_today: number;
+    week: number;
+    prev_week: number;
+    month: number;
+    prev_month: number;
+  };
+  daily: { day: string; total: number }[];
+}
+
+export interface RevenueFilters {
+  department?: string;
+  date_from?: string;
+  date_to?: string;
+  month?: string;
+}
+
+export interface ProductStat {
+  product_name: string;
+  variant_name: string;
+  sku: string;
+  units_sold: number;
+  revenue: number;
+  orders_count: number;
+}
+
+export interface AnalyticsData {
+  period: { start: string; end: string };
+  summary: {
+    revenue: number;     orders: number;     avg_ticket: number;
+    prev_revenue: number; prev_orders: number; prev_ticket: number;
+    pct_revenue: number;  pct_orders: number;  pct_ticket: number;
+  };
+  daily:              { day: string; revenue: number; orders: number }[];
+  top_products:       { product_name: string; units_sold: number; revenue: number }[];
+  revenue_by_product: { product_name: string; revenue: number; units_sold: number }[];
+  by_category:        { category: string; revenue: number; units_sold: number }[];
+  by_brand:           { brand: string; revenue: number; units_sold: number }[];
+  by_department:      { department: string; revenue: number; orders_count: number }[];
+}
+
+export interface AnalyticsFilters {
+  preset?:     string;
+  date_from?:  string;
+  date_to?:    string;
+  department?: string;
+  brand?:      string;
+  category?:   string;
+  product?:    string;
+}
+
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -166,6 +235,11 @@ export class AdminService {
     return this.http.get<PaginatedResponse<Order>>(`${this.API}/orders/`, { params });
   }
 
+  // ← NUEVO
+  getOrderStats(): Observable<OrderStats> {
+    return this.http.get<OrderStats>(`${this.API}/orders/stats/`);
+  }
+
   updateOrderStatus(orderId: string, status: string): Observable<{ id: string; status: string }> {
     return this.http.patch<{ id: string; status: string }>(
       `${this.API}/orders/${orderId}/status/`, { status }
@@ -180,6 +254,24 @@ export class AdminService {
     return this.http.post<{ id: string; status: string }>(
       `${this.API}/orders/${orderId}/cancel/`, {}
     );
+  }
+
+  getRevenue(filters: RevenueFilters = {}): Observable<RevenueStats> {
+    let params = new HttpParams();
+    if (filters.department) params = params.set('department', filters.department);
+    if (filters.date_from)  params = params.set('date_from',  filters.date_from);
+    if (filters.date_to)    params = params.set('date_to',    filters.date_to);
+    if (filters.month)      params = params.set('month',      filters.month);
+    return this.http.get<RevenueStats>(`${this.API}/orders/revenue/`, { params });
+  }
+
+  getProductsStats(filters: RevenueFilters = {}): Observable<ProductStat[]> {
+    let params = new HttpParams();
+    if (filters.department) params = params.set('department', filters.department);
+    if (filters.date_from)  params = params.set('date_from',  filters.date_from);
+    if (filters.date_to)    params = params.set('date_to',    filters.date_to);
+    if (filters.month)      params = params.set('month',      filters.month);
+    return this.http.get<ProductStat[]>(`${this.API}/orders/products-stats/`, { params });
   }
 
   // ---- Stock ----
@@ -283,9 +375,14 @@ export class AdminService {
     return this.http.get<PaginatedResponse<Category>>(`${this.API}/catalog/categories/`);
   }
 
-  // ----- Reembolsos ----
+  // ---- Reembolsos ----
   getDeliveredOrders(): Observable<PaginatedResponse<Order>> {
-    let params = new HttpParams().set('status', 'DELIVERED');
-    return this.http.get<PaginatedResponse<Order>>(`${this.API}/orders/`, { params });
+    return this.http.get<PaginatedResponse<Order>>(`${this.API}/orders/refundable/`);
+  }
+
+  getAnalytics(filters: AnalyticsFilters = {}): Observable<AnalyticsData> {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([k, v]) => { if (v) params = params.set(k, v); });
+    return this.http.get<AnalyticsData>(`${this.API}/orders/analytics/`, { params });
   }
 }
