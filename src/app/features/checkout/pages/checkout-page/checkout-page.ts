@@ -58,6 +58,10 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
 
   isGuest = computed(() => !this.auth.isAuthenticated());
 
+  // ── Cupón ────────────────────────────────────────────────────────────────────
+  couponLoading = signal(false);
+
+
   // ── Totales calculados localmente (preview antes del backend) ────────────────
   // IVA se calcula sobre subtotal - descuento
   ivaPreview = computed(() => {
@@ -177,8 +181,27 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
       this.couponError.set('Ingresa un código de cupón.');
       return;
     }
+  
     this.couponError.set(null);
-    this.couponApplied.set(true);
+    this.couponLoading.set(true);
+  
+    this.payment.validateCoupon(code, this.subtotal()).subscribe({
+      next: (res) => {
+        this.couponLoading.set(false);
+        if (res.valid && res.discount_amount) {
+          this.discountAmount.set(parseFloat(res.discount_amount));
+          this.couponApplied.set(true);
+        } else {
+          this.couponError.set(res.message || 'Cupón no válido.');
+        }
+      },
+      error: (err) => {
+        this.couponLoading.set(false);
+        this.couponError.set(
+          err?.error?.message || 'No se pudo validar el cupón.'
+        );
+      },
+    });
   }
 
   removeCoupon(): void {

@@ -43,8 +43,7 @@
             <!-- Circulito de color -->
             <span
               class="color-swatch"
-              [style.background]="item.variant.color_code"
-              [title]="item.variant.name">
+              [style.background]="item.variant.color_code">
             </span>
             <span class="variant-name">{{ item.variant.name }}</span>
           </div>
@@ -150,15 +149,7 @@
         <span class="total-amount">{{ total() | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
       </div>
 
-      <!-- Campo cupón (preparado para Sprint 6) -->
-      <div class="coupon-section">
-        <p class="coupon-label">¿Tienes un cupón?</p>
-        <div class="coupon-input-row">
-          <input type="text" placeholder="Código de descuento" class="coupon-input" disabled />
-          <button class="btn-coupon" disabled>Aplicar</button>
-        </div>
-        <p class="coupon-soon">Próximamente disponible</p>
-      </div>
+      
 
       <a routerLink="/checkout" class="btn-checkout">
         Ir al Checkout

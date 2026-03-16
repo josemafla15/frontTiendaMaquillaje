@@ -151,7 +151,15 @@
                 <span class="error-msg">{{ couponError() }}</span>
               }
             </div>
-            <button type="button" class="btn-coupon" (click)="applyCoupon()">Aplicar</button>
+            <button type="button" class="btn-coupon"
+                    (click)="applyCoupon()"
+                    [disabled]="couponLoading()">
+              @if (couponLoading()) {
+                <span class="spinner-xs"></span>
+              } @else {
+                Aplicar
+              }
+            </button>
           </div>
         } @else {
           <div class="coupon-applied">

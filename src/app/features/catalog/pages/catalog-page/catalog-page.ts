@@ -1,6 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { ProductCardComponent } from '../../components/product-card/product-card';
 import { FilterPanelComponent } from '../../components/filter-panel/filter-panel';
@@ -13,7 +14,7 @@ import { ProductList, Category, ProductFilters } from '../../../../core/models/c
   templateUrl: './catalog-page.html',
   styleUrl: './catalog-page.scss'
 })
-export class CatalogPageComponent implements OnInit {
+export class CatalogPageComponent implements OnInit, OnDestroy {
 
   products = signal<ProductList[]>([]);
   categories = signal<Category[]>([]);
@@ -25,6 +26,9 @@ export class CatalogPageComponent implements OnInit {
   };
 
   searchTerm = '';
+
+  private searchSubject = new Subject<string>();
+  private destroy$ = new Subject<void>();
 
   orderingOptions = [
     { value: '-created_at', label: 'Más recientes' },
@@ -39,6 +43,20 @@ export class CatalogPageComponent implements OnInit {
   ngOnInit(): void {
     this.loadCategories();
     this.loadProducts();
+
+    this.searchSubject.pipe(
+      debounceTime(400),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$)
+    ).subscribe(term => {
+      this.filters = { ...this.filters, search: term };
+      this.loadProducts();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   loadProducts(): void {
@@ -60,8 +78,7 @@ export class CatalogPageComponent implements OnInit {
   }
 
   onSearch(): void {
-    this.filters = { ...this.filters, search: this.searchTerm };
-    this.loadProducts();
+    this.searchSubject.next(this.searchTerm);
   }
 
   onCategoryFilter(slug: string): void {
@@ -70,9 +87,9 @@ export class CatalogPageComponent implements OnInit {
   }
 
   onOrderingChange(ordering: string): void {
-  this.filters = { ...this.filters, ordering };
-  this.loadProducts();
-}
+    this.filters = { ...this.filters, ordering };
+    this.loadProducts();
+  }
 
   onFiltersChanged(newFilters: ProductFilters): void {
     const ordering = this.filters.ordering;
@@ -80,12 +97,9 @@ export class CatalogPageComponent implements OnInit {
     this.loadProducts();
   }
 
-
   onClearFilters(): void {
     this.filters = { ordering: '-created_at' };
     this.searchTerm = '';
     this.loadProducts();
   }
-
-
 }

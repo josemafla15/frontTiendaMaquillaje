@@ -2,7 +2,6 @@
 
   <!-- FILTROS -->
   <div class="filters-bar">
-
     <div class="filter-group">
       <label class="filter-label">Período</label>
       <select class="filter-select" [(ngModel)]="preset" (change)="load()">
@@ -54,7 +53,6 @@
     </div>
 
     <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
-
   </div>
 
   @if (loading()) {
@@ -63,14 +61,19 @@
 
   @if (!loading() && data(); as d) {
 
-    <!-- PERÍODO ACTIVO -->
-    <p class="period-label">
-      Mostrando {{ d.period.start }} → {{ d.period.end }}
-    </p>
+    <p class="period-label">Mostrando {{ d.period.start }} → {{ d.period.end }}</p>
+
+    <!-- INSIGHTS -->
+    @if (insights().length > 0) {
+      <div class="insights-bar">
+        @for (insight of insights(); track insight) {
+          <div class="insight-item">{{ insight }}</div>
+        }
+      </div>
+    }
 
     <!-- CARDS -->
     <div class="metrics-grid">
-
       <div class="metric-card">
         <span class="metric-card__label">Ingresos totales</span>
         <span class="metric-card__number">{{ formatCOP(d.summary.revenue) }}</span>
@@ -78,7 +81,9 @@
           {{ pctIcon(d.summary.pct_revenue) }}
           {{ d.summary.pct_revenue | number:'1.0-1' }}% vs periodo anterior
         </span>
-        <span class="metric-prev">Anterior: {{ formatCOP(d.summary.prev_revenue) }}</span>
+        <span class="metric-prev">
+          Anterior: {{ d.summary.prev_revenue > 0 ? formatCOP(d.summary.prev_revenue) : 'Sin datos' }}
+        </span>
       </div>
 
       <div class="metric-card">
@@ -88,7 +93,9 @@
           {{ pctIcon(d.summary.pct_orders) }}
           {{ d.summary.pct_orders | number:'1.0-1' }}% vs periodo anterior
         </span>
-        <span class="metric-prev">Anterior: {{ d.summary.prev_orders }}</span>
+        <span class="metric-prev">
+          Anterior: {{ d.summary.prev_orders > 0 ? d.summary.prev_orders : 'Sin datos' }}
+        </span>
       </div>
 
       <div class="metric-card">
@@ -98,62 +105,57 @@
           {{ pctIcon(d.summary.pct_ticket) }}
           {{ d.summary.pct_ticket | number:'1.0-1' }}% vs periodo anterior
         </span>
-        <span class="metric-prev">Anterior: {{ formatCOP(d.summary.prev_ticket) }}</span>
+        <span class="metric-prev">
+          Anterior: {{ d.summary.prev_ticket > 0 ? formatCOP(d.summary.prev_ticket) : 'Sin datos' }}
+        </span>
       </div>
-
     </div>
 
-    <!-- GRÁFICAS FILA 1: línea ancho completo -->
+    <!-- LÍNEA -->
     <div class="chart-card chart-card--full">
       <h3 class="chart-title">Ingresos en el tiempo</h3>
       <div class="chart-box" style="height:260px; width:100%;">
-        <canvas #lineChart width="100%"></canvas>
+        <canvas #lineChart style="width:100% !important; max-width:100%; box-sizing:border-box;"></canvas>
       </div>
     </div>
 
-    <!-- GRÁFICAS FILA 2: barras -->
-    <div class="charts-row">
-
-      <div class="chart-card">
-        <h3 class="chart-title">Top 10 productos — unidades vendidas</h3>
-        <div class="chart-box" style="height:240px">
-          <canvas #barUnits></canvas>
+    <!-- TOP PRODUCTOS CON SWITCH -->
+    <div class="chart-card chart-card--full">
+      <div class="chart-header">
+        <h3 class="chart-title">Top 10 productos</h3>
+        <div class="switch-group">
+          <button class="switch-btn" [class.switch-btn--active]="topView() === 'units'"
+            (click)="switchTopView('units')">Unidades</button>
+          <button class="switch-btn" [class.switch-btn--active]="topView() === 'revenue'"
+            (click)="switchTopView('revenue')">Ingresos</button>
         </div>
       </div>
-
-      <div class="chart-card">
-        <h3 class="chart-title">Top 10 productos — ingresos</h3>
-        <div class="chart-box" style="height:240px">
-          <canvas #barRevenue></canvas>
-        </div>
+      <div class="chart-box" style="height:240px;">
+        <canvas #barProducts></canvas>
       </div>
-
     </div>
 
-    <!-- GRÁFICAS FILA 3: pie + pie -->
+    <!-- PIE x2 -->
     <div class="charts-row">
-
       <div class="chart-card">
         <h3 class="chart-title">Ventas por categoría</h3>
-        <div class="chart-box" style="height:240px">
+        <div class="chart-box" style="height:240px;">
           <canvas #pieCategory></canvas>
         </div>
       </div>
-
       <div class="chart-card">
         <h3 class="chart-title">Ventas por marca</h3>
-        <div class="chart-box" style="height:240px">
+        <div class="chart-box" style="height:240px;">
           <canvas #pieBrand></canvas>
         </div>
       </div>
-
     </div>
 
-    <!-- GRÁFICA FILA 4: departamentos ancho completo -->
+    <!-- DEPARTAMENTOS -->
     <div class="chart-card chart-card--full">
       <h3 class="chart-title">Ingresos por departamento</h3>
       <div class="chart-box" style="height:220px; width:100%;">
-        <canvas #barDept width="100%"></canvas>
+        <canvas #barDept style="width:100% !important; max-width:100%; box-sizing:border-box;"></canvas>
       </div>
     </div>
 

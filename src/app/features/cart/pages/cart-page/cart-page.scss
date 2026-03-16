@@ -385,60 +385,6 @@
   letter-spacing: -0.02em;
 }
 
-/* Cupón */
-.coupon-section {
-  background: #fdf5f7;
-  border-radius: 12px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.coupon-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #6b4c5a;
-  margin: 0 0 0.5rem;
-}
-
-.coupon-input-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.coupon-input {
-  flex: 1;
-  border: 1.5px solid #e8d0d8;
-  border-radius: 8px;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.85rem;
-  background: #fff;
-  color: #2a1a1f;
-  opacity: 0.6;
-}
-
-.coupon-input::placeholder {
-  color: #d4bec6;
-}
-
-.btn-coupon {
-  padding: 0.5rem 0.9rem;
-  background: #e8d0d8;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #fff;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.coupon-soon {
-  font-size: 0.72rem;
-  color: #bea0ad;
-  margin: 0.4rem 0 0;
-  text-align: center;
-}
-
 /* Botones principales */
 .btn-primary,
 .btn-checkout {

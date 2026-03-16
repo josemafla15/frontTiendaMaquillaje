@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService, AnalyticsData, AnalyticsFilters, Brand, Category } from '../../../../core/services/admin.service';
@@ -35,15 +35,17 @@ export class RevenuePageComponent implements OnInit {
 
   private adminService = inject(AdminService);
 
-  @ViewChild('lineChart')  lineChartRef!:  ElementRef<HTMLCanvasElement>;
-  @ViewChild('barUnits')   barUnitsRef!:   ElementRef<HTMLCanvasElement>;
-  @ViewChild('barRevenue') barRevenueRef!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('pieCategory')pieCategoryRef!:ElementRef<HTMLCanvasElement>;
-  @ViewChild('pieBrand')   pieBrandRef!:   ElementRef<HTMLCanvasElement>;
-  @ViewChild('barDept')    barDeptRef!:    ElementRef<HTMLCanvasElement>;
+  @ViewChild('lineChart')   lineChartRef!:   ElementRef<HTMLCanvasElement>;
+  @ViewChild('barProducts') barProductsRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('pieCategory') pieCategoryRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('pieBrand')    pieBrandRef!:    ElementRef<HTMLCanvasElement>;
+  @ViewChild('barDept')     barDeptRef!:     ElementRef<HTMLCanvasElement>;
 
-  loading   = signal(true);
-  data      = signal<AnalyticsData | null>(null);
+  loading    = signal(true);
+  data       = signal<AnalyticsData | null>(null);
+
+  // Switch top productos
+  topView = signal<'units' | 'revenue'>('units');
 
   // Filtros
   presets     = PRESETS;
@@ -61,20 +63,61 @@ export class RevenuePageComponent implements OnInit {
   get isCustom() { return this.preset === 'custom'; }
 
   private charts: Record<string, Chart | null> = {
-    line: null, barUnits: null, barRevenue: null,
+    line: null, barProducts: null,
     pieCategory: null, pieBrand: null, barDept: null,
   };
 
-  private PURPLE  = '#c0497a';  // rosa principal
-  private TEAL    = '#0a6e3f';  // verde éxito
   private PALETTE = [
-    '#c0497a', '#9e7a88', '#a33d68', '#d4537e',
-    '#2e9e6f', '#0a6e3f', '#378ADD', '#BA7517',
-    '#E24B4A', '#533AB7'
+    '#c0497a','#9e7a88','#a33d68','#d4537e',
+    '#2e9e6f','#0a6e3f','#378ADD','#BA7517',
+    '#E24B4A','#533AB7'
   ];
 
+  // Insights automáticos
+  insights = computed(() => {
+    const d = this.data();
+    if (!d) return [];
+
+    const result: string[] = [];
+
+    // Producto más vendido por unidades
+    if (d.top_products.length > 0) {
+      const top = d.top_products[0];
+      result.push(`🔥 "${top.product_name}" es el producto más vendido con ${top.units_sold} unidades`);
+    }
+
+    // Producto que más ingresa
+    if (d.revenue_by_product.length > 0) {
+      const top = d.revenue_by_product[0];
+      result.push(`💰 "${top.product_name}" genera los mayores ingresos: ${this.formatCOP(top.revenue)}`);
+    }
+
+    // Departamento top
+    if (d.by_department.length > 0) {
+      const top  = d.by_department[0];
+      const total = d.by_department.reduce((s, r) => s + r.revenue, 0);
+      const pct  = total > 0 ? Math.round((top.revenue / total) * 100) : 0;
+      result.push(`📍 ${top.department} genera el ${pct}% de los ingresos`);
+    }
+
+    // Categoría top
+    if (d.by_category.length > 0) {
+      const top = d.by_category[0];
+      result.push(`🏷️ La categoría más vendida es "${top.category}"`);
+    }
+
+    // Marca top
+    if (d.by_brand.length > 0) {
+      const top = d.by_brand[0];
+      result.push(`✨ La marca líder es "${top.brand}" con ${this.formatCOP(top.revenue)} en ingresos`);
+    }
+
+    
+
+    return result;
+  });
+
   ngOnInit(): void {
-    // Carga marcas y categorías para los filtros
     this.adminService.getBrands().subscribe(r => this.brands.set(r.results));
     this.adminService.getCategories().subscribe(r => this.categories.set(r.results));
     this.load();
@@ -99,7 +142,7 @@ export class RevenuePageComponent implements OnInit {
       next: (res) => {
         this.data.set(res);
         this.loading.set(false);
-        setTimeout(() => this.buildCharts(res), 300); // ← era 80
+        setTimeout(() => this.buildCharts(res), 300);
       },
       error: () => this.loading.set(false),
     });
@@ -111,6 +154,14 @@ export class RevenuePageComponent implements OnInit {
     this.load();
   }
 
+  switchTopView(view: 'units' | 'revenue'): void {
+    if (this.topView() === view) return; // ← no hace nada si ya está activo
+    this.topView.set(view);
+    const d = this.data();
+    if (d) this.buildBarProducts(d);
+  }
+
+
   private destroyCharts(): void {
     Object.keys(this.charts).forEach(k => {
       this.charts[k]?.destroy();
@@ -118,20 +169,9 @@ export class RevenuePageComponent implements OnInit {
     });
   }
 
-  private getCanvas(ref: ElementRef<HTMLCanvasElement> | undefined): HTMLCanvasElement | null {
-    if (!ref?.nativeElement) return null;
-    const canvas = ref.nativeElement;
-    // Fuerza dimensiones al contenedor padre
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.width = canvas.offsetParent?.clientWidth ?? canvas.parentElement?.clientWidth ?? 600;
-    return canvas;
-  }
-
   private buildCharts(d: AnalyticsData): void {
     this.buildLine(d);
-    this.buildBarUnits(d);
-    this.buildBarRevenue(d);
+    this.buildBarProducts(d);
     this.buildPieCategory(d);
     this.buildPieBrand(d);
     this.buildBarDept(d);
@@ -139,27 +179,32 @@ export class RevenuePageComponent implements OnInit {
 
   private chartOptions(yIsCOP = false): any {
     return {
-      responsive: true,
+      responsive: false,
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#1a1a2e',
-          titleColor: '#a8a5f0',
+          backgroundColor: '#2a1a1f',
+          titleColor: '#e87aaa',
           bodyColor: '#fff',
           padding: 12,
+          cornerRadius: 8,
           callbacks: yIsCOP ? {
             label: (ctx: any) => ' ' + this.formatCOP(Number(ctx.raw))
           } : {},
         }
       },
       scales: {
-        x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#888', font: { size: 11 } } },
+        x: {
+          grid: { color: 'rgba(192,73,122,0.06)', drawBorder: false },
+          ticks: { color: '#9e7a88', font: { size: 11 } }
+        },
         y: {
-          grid: { color: 'rgba(0,0,0,0.04)' },
+          grid: { color: 'rgba(192,73,122,0.06)', drawBorder: false },
           ticks: {
-            color: '#888', font: { size: 11 },
+            color: '#9e7a88',
+            font: { size: 11 },
             callback: yIsCOP
               ? (v: any) => '$' + Number(v).toLocaleString('es-CO')
               : undefined,
@@ -169,13 +214,20 @@ export class RevenuePageComponent implements OnInit {
     };
   }
 
+  private getCanvas(ref: ElementRef<HTMLCanvasElement> | undefined): HTMLCanvasElement | null {
+    if (!ref?.nativeElement) return null;
+    const canvas = ref.nativeElement;
+    canvas.style.width  = '100%';
+    canvas.style.height = '100%';
+    canvas.width = canvas.offsetParent?.clientWidth ?? canvas.parentElement?.clientWidth ?? 600;
+    return canvas;
+  }
+
   private buildLine(d: AnalyticsData): void {
     const container = this.lineChartRef?.nativeElement?.parentElement;
     if (!container) return;
 
     const canvas = this.lineChartRef.nativeElement;
-    
-    // Resetea completamente el canvas
     canvas.removeAttribute('width');
     canvas.removeAttribute('height');
     canvas.style.width  = '100%';
@@ -185,6 +237,12 @@ export class RevenuePageComponent implements OnInit {
 
     if (this.charts['line']) { this.charts['line'].destroy(); this.charts['line'] = null; }
 
+    const ctx = canvas.getContext('2d')!;
+    const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+    gradient.addColorStop(0,   'rgba(192, 73, 122, 0.35)');
+    gradient.addColorStop(0.6, 'rgba(192, 73, 122, 0.08)');
+    gradient.addColorStop(1,   'rgba(192, 73, 122, 0.00)');
+
     this.charts['line'] = new Chart(canvas, {
       type: 'line',
       data: {
@@ -192,51 +250,81 @@ export class RevenuePageComponent implements OnInit {
         datasets: [{
           data: d.daily.map(r => r.revenue),
           borderColor: '#c0497a',
-          backgroundColor: 'rgba(192,73,122,0.06)',
-          borderWidth: 2, pointRadius: 3,
+          backgroundColor: gradient,
+          borderWidth: 2.5,
+          pointRadius: 4,
           pointBackgroundColor: '#c0497a',
-          pointBorderColor: '#fff', pointBorderWidth: 2,
-          pointHoverRadius: 6, fill: true, tension: 0.4,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 7,
+          pointHoverBackgroundColor: '#c0497a',
+          pointHoverBorderColor: '#fff',
+          pointHoverBorderWidth: 2,
+          fill: true,
+          tension: 0.4,
         }]
       },
       options: {
         ...this.chartOptions(true),
-        responsive: false, // ← desactiva responsive para usar el width exacto
+        responsive: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#2a1a1f',
+            titleColor: '#e87aaa',
+            bodyColor: '#fff',
+            padding: 12,
+            cornerRadius: 8,
+            callbacks: {
+              title: (items: any) => `📅 ${items[0].label}`,
+              label: (ctx: any) => ` Ingresos: ${this.formatCOP(Number(ctx.raw))}`,
+            }
+          }
+        },
       },
     });
   }
 
-  private buildBarUnits(d: AnalyticsData): void {
-    const el = this.barUnitsRef?.nativeElement; if (!el) return;
-    this.charts['barUnits'] = new Chart(el, {
-      type: 'bar',
-      data: {
-        labels: d.top_products.map(p => this.shortName(p.product_name)),
-        datasets: [{
-          data: d.top_products.map(p => p.units_sold),
-          backgroundColor: this.PURPLE + 'cc',
-          borderColor: this.PURPLE,
-          borderWidth: 1, borderRadius: 4,
-        }]
-      },
-      options: { ...this.chartOptions(false), plugins: { ...this.chartOptions(false).plugins, legend: { display: false } } },
-    });
-  }
+  private buildBarProducts(d: AnalyticsData): void {
+    const container = this.barProductsRef?.nativeElement?.parentElement;
+    if (!container) return;
 
-  private buildBarRevenue(d: AnalyticsData): void {
-    const el = this.barRevenueRef?.nativeElement; if (!el) return;
-    this.charts['barRevenue'] = new Chart(el, {
+    const canvas = this.barProductsRef.nativeElement;
+    canvas.removeAttribute('width');
+    canvas.removeAttribute('height');
+    canvas.style.width  = '100%';
+    canvas.style.height = '240px';
+    canvas.width  = container.clientWidth;
+    canvas.height = 240;
+
+    if (this.charts['barProducts']) {
+      this.charts['barProducts'].destroy();
+      this.charts['barProducts'] = null;
+    }
+
+    const isUnits    = this.topView() === 'units';
+    const source     = isUnits ? d.top_products : d.revenue_by_product;
+    const dataValues = isUnits
+      ? source.map((p: any) => p.units_sold)
+      : source.map((p: any) => p.revenue);
+
+    this.charts['barProducts'] = new Chart(canvas, {
       type: 'bar',
       data: {
-        labels: d.revenue_by_product.map(p => this.shortName(p.product_name)),
+        labels: source.map((p: any) => this.shortName(p.product_name)),
         datasets: [{
-          data: d.revenue_by_product.map(p => p.revenue),
-          backgroundColor: this.TEAL + 'cc',
-          borderColor: this.TEAL,
-          borderWidth: 1, borderRadius: 4,
+          data: dataValues,
+          backgroundColor: '#c0497a' + 'cc',
+          borderColor: '#c0497a',
+          borderWidth: 1,
+          borderRadius: 4,
+          maxBarThickness: 50,
         }]
       },
-      options: this.chartOptions(true),
+      options: {
+        ...this.chartOptions(!isUnits),
+        responsive: false, // ← clave
+      },
     });
   }
 
@@ -246,13 +334,48 @@ export class RevenuePageComponent implements OnInit {
       type: 'doughnut',
       data: {
         labels: d.by_category.map(c => c.category),
-        datasets: [{ data: d.by_category.map(c => c.revenue), backgroundColor: this.PALETTE, borderWidth: 2 }]
+        datasets: [{
+          data: d.by_category.map(c => c.revenue),
+          backgroundColor: this.PALETTE,
+          borderWidth: 2
+        }]
       },
       options: {
-        responsive: true, maintainAspectRatio: false,
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'right', labels: { font: { size: 11 }, color: '#888', boxWidth: 12 } },
-          tooltip: { callbacks: { label: (ctx: any) => ' ' + this.formatCOP(Number(ctx.raw)) } }
+          legend: {
+            position: 'right',
+            labels: { font: { size: 11 }, color: '#9e7a88', boxWidth: 12 }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx: any) => ' ' + this.formatCOP(Number(ctx.raw))
+            }
+          },
+        },
+        animation: {
+          onComplete: function() {
+            const chart = this as any;
+            const ctx2  = chart.ctx;
+            chart.data.datasets.forEach((dataset: any, i: number) => {
+              const meta  = chart.getDatasetMeta(i);
+              const total = dataset.data.reduce((a: number, b: number) => a + b, 0);
+              meta.data.forEach((arc: any, index: number) => {
+                const value = dataset.data[index];
+                const pct   = total > 0 ? Math.round((value / total) * 100) : 0;
+                if (pct < 5) return;
+                const pos = arc.tooltipPosition();
+                ctx2.save();
+                ctx2.fillStyle    = '#fff';
+                ctx2.font         = 'bold 12px sans-serif';
+                ctx2.textAlign    = 'center';
+                ctx2.textBaseline = 'middle';
+                ctx2.fillText(pct + '%', pos.x, pos.y);
+                ctx2.restore();
+              });
+            });
+          }
         }
       }
     });
@@ -264,13 +387,48 @@ export class RevenuePageComponent implements OnInit {
       type: 'doughnut',
       data: {
         labels: d.by_brand.map(b => b.brand),
-        datasets: [{ data: d.by_brand.map(b => b.revenue), backgroundColor: this.PALETTE, borderWidth: 2 }]
+        datasets: [{
+          data: d.by_brand.map(b => b.revenue),
+          backgroundColor: this.PALETTE,
+          borderWidth: 2
+        }]
       },
       options: {
-        responsive: true, maintainAspectRatio: false,
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'right', labels: { font: { size: 11 }, color: '#888', boxWidth: 12 } },
-          tooltip: { callbacks: { label: (ctx: any) => ' ' + this.formatCOP(Number(ctx.raw)) } }
+          legend: {
+            position: 'right',
+            labels: { font: { size: 11 }, color: '#9e7a88', boxWidth: 12 }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx: any) => ' ' + this.formatCOP(Number(ctx.raw))
+            }
+          },
+        },
+        animation: {
+          onComplete: function() {
+            const chart = this as any;
+            const ctx2  = chart.ctx;
+            chart.data.datasets.forEach((dataset: any, i: number) => {
+              const meta  = chart.getDatasetMeta(i);
+              const total = dataset.data.reduce((a: number, b: number) => a + b, 0);
+              meta.data.forEach((arc: any, index: number) => {
+                const value = dataset.data[index];
+                const pct   = total > 0 ? Math.round((value / total) * 100) : 0;
+                if (pct < 5) return;
+                const pos = arc.tooltipPosition();
+                ctx2.save();
+                ctx2.fillStyle    = '#fff';
+                ctx2.font         = 'bold 12px sans-serif';
+                ctx2.textAlign    = 'center';
+                ctx2.textBaseline = 'middle';
+                ctx2.fillText(pct + '%', pos.x, pos.y);
+                ctx2.restore();
+              });
+            });
+          }
         }
       }
     });
@@ -279,7 +437,7 @@ export class RevenuePageComponent implements OnInit {
   private buildBarDept(d: AnalyticsData): void {
     const container = this.barDeptRef?.nativeElement?.parentElement;
     if (!container) return;
-    
+
     const canvas = this.barDeptRef.nativeElement;
     canvas.removeAttribute('width');
     canvas.removeAttribute('height');
@@ -287,9 +445,9 @@ export class RevenuePageComponent implements OnInit {
     canvas.style.height = '220px';
     canvas.width  = container.clientWidth;
     canvas.height = 220;
-    
+
     if (this.charts['barDept']) { this.charts['barDept'].destroy(); this.charts['barDept'] = null; }
-    
+
     this.charts['barDept'] = new Chart(canvas, {
       type: 'bar',
       data: {
@@ -311,16 +469,13 @@ export class RevenuePageComponent implements OnInit {
   }
 
   formatCOP(v: number): string {
-    return v.toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    return v.toLocaleString('es-CO', {
+      style: 'currency', currency: 'COP', maximumFractionDigits: 0
+    });
   }
 
-  pctClass(v: number): string {
-    return v >= 0 ? 'trend--up' : 'trend--down';
-  }
-
-  pctIcon(v: number): string {
-    return v >= 0 ? '▲' : '▼';
-  }
+  pctClass(v: number): string { return v >= 0 ? 'trend--up' : 'trend--down'; }
+  pctIcon(v: number):  string { return v >= 0 ? '▲' : '▼'; }
 
   private shortName(name: string): string {
     return name.length > 18 ? name.slice(0, 16) + '…' : name;

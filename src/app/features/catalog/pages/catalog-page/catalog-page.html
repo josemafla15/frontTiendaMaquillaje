@@ -31,6 +31,7 @@
           type="text"
           [(ngModel)]="searchTerm"
           placeholder="Buscar productos..."
+          (ngModelChange)="onSearch()"
           (keyup.enter)="onSearch()"
         />
         <button (click)="onSearch()">
@@ -56,12 +57,10 @@
   </div>
 
   <!-- Grid de productos -->
-  @if (loading()) {
-    <div class="catalog__loading">Cargando productos...</div>
-  } @else if (products().length === 0) {
+  @if (products().length === 0 && !loading()) {
     <div class="catalog__empty">No se encontraron productos.</div>
   } @else {
-    <div class="catalog__grid">
+    <div class="catalog__grid" [class.catalog__grid--loading]="loading()">
       @for (product of products(); track product.id) {
         <app-product-card [product]="product" />
       }

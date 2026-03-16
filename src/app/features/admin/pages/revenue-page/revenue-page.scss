@@ -186,3 +186,59 @@
     }
   }
 }
+
+
+// ---- Insights ----
+.insights-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem;
+}
+
+.insight-item {
+  padding: 0.875rem 1rem;
+  background: #fff;
+  border: 1.5px solid #f0e4e8;
+  border-left: 4px solid #c0497a;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: #2a1a1f;
+  line-height: 1.4;
+}
+
+// ---- Chart header con switch ----
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.switch-group {
+  display: flex;
+  gap: 0;
+  border: 1.5px solid #f0e4e8;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.switch-btn {
+  padding: 0.35rem 0.9rem;
+  background: transparent;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #9e7a88;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &--active {
+    background: #c0497a;
+    color: #fff;
+  }
+
+  &:hover:not(.switch-btn--active) {
+    background: #fdf5f7;
+    color: #c0497a;
+  }
+}

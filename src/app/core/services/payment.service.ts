@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
-import { CheckoutRequest, CheckoutResponse, TransactionStatus, RefundItem, Refund, CreateRefundRequest } from '../models/checkout.models';
+import { CheckoutRequest, CheckoutResponse, TransactionStatus, RefundItem, Refund, CreateRefundRequest, CouponValidation } from '../models/checkout.models';
 import { environment } from '../../../environments/environments';
 
 declare const WidgetCheckout: new (config: WompiWidgetConfig) => { open: (cb: (result: WompiResult | null) => void) => void };
@@ -72,5 +72,12 @@ export class PaymentService {
 
   rejectRefund(id: string): Observable<any> {
     return this.http.post(`${this.API}/orders/refunds/${id}/reject/`, {});
+  }
+
+  validateCoupon(code: string, subtotal: number): Observable<CouponValidation> {
+    return this.http.post<CouponValidation>(
+      `${this.API}/promotions/coupons/validate/`,
+      { code, subtotal }
+    );
   }
 }

@@ -103,3 +103,13 @@ export interface CreateRefundRequest {
   amount: number;
   items_write: RefundItemWrite[];
 }
+
+// ── Coupon ────────────────────────────────────────────────────────────────────
+export interface CouponValidation {
+  valid: boolean;
+  code?: string;
+  discount_type?: 'PERCENTAGE' | 'FIXED';
+  discount_value?: string;
+  discount_amount?: string;  // descuento ya calculado sobre el subtotal real
+  message?: string;
+}
